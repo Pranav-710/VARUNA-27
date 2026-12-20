@@ -1,0 +1,32 @@
+# ROS 2 / colcon workspace output
+/build/
+/install/
+/log/
+
+# Python generated files and local environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# IDE, operating system, and local settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Recordings, captures, and temporary logs
+*.bag
+*.db3
+*.mcap
+*.log
+*.tmp
+
+# The existing OpenVINO XML/BIN model is intentionally tracked.
