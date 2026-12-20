@@ -2,7 +2,7 @@
 
 # VARUNA-27
 
-**Interplanetary rover software workspace · IRC 2027**
+**Rover software workspace · IRC 2027**
 
 ROS 2 &nbsp;·&nbsp; C++ &nbsp;·&nbsp; Python &nbsp;·&nbsp; micro-ROS &nbsp;·&nbsp; OpenVINO
 
@@ -20,20 +20,19 @@ The repository currently contains the previous rover's software baseline. New fi
 
 ## System architecture
 
-```mermaid
-flowchart LR
-    J[Gamepads] --> T[Teleoperation]
-    S[GPS · IMU · LiDAR] --> N[Navigation]
-    C[Camera] --> V[OpenVINO]
-    V --> N
-    T --> M["Motion commands"]
-    N --> M
-    M -. "Firmware interface" .-> H["Drive / arm controllers"]
-    C --> D["Operator web interface"]
-    E[Science sensors] --> D
+```text
+Gamepads ──────────► Teleoperation ──────┐
+                                        ├──► Motion commands ──► Drive / arm*
+GPS · IMU · LiDAR ─► Navigation ─────────┘
+                         ▲
+Camera ────────────► OpenVINO
+
+Camera ────────────┐
+                   ├──► Operator web interface
+Science sensors ───┘
 ```
 
-Teleoperation and autonomous control currently share command topics. Use only one command owner at a time until arbitration and failsafes are implemented and tested. Dashed links indicate interfaces that still need firmware verification.
+Teleoperation and autonomous control currently share command topics. Use only one command owner at a time until arbitration and failsafes are implemented and tested. \* Drive and arm firmware interfaces still need verification.
 
 ## Workspace
 
