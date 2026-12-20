@@ -1,15 +1,11 @@
-# Development setup
+# Development guide
 
-## 1. Confirm the environment
+## Environment and build
 
-The baseline consists of ROS 2 C++ and Python packages and assumes Linux device paths. Record the actual ROS 2 distribution, Ubuntu version, processor, Python environment and micro-ROS agent version after the team agrees on them. Do not mix different ROS distributions in the same sourced workspace.
-
-## 2. Build the workspace
-
-From the root, in a terminal with colcon and rosdep available:
+Confirm the team's Ubuntu/ROS 2 distribution, processor, Python environment and micro-ROS agent version before deploying. The inherited manifests require review.
 
 ```bash
-source /opt/ros/<confirmed-distro>/setup.bash
+source /opt/ros/<distro>/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon list
 colcon build --symlink-install
@@ -18,26 +14,58 @@ colcon test
 colcon test-result --verbose
 ```
 
-The expected local package names are `cpp_pubsub`, `py_pubsub`, `my_launch` and `openvino_cone_detection`. The placeholder and dependency gaps mean the commands are a procedure, not a verified clean install.
+Use the actual ROS distribution in place of `<distro>`.
 
-## 3. Dependency checklist
+| Dependency group | Required components |
+| --- | --- |
+| ROS core | rclcpp, rclpy, geometry_msgs, sensor_msgs, std_msgs |
+| Navigation | geographic_msgs, geodesy |
+| Launch | launch, launch_ros, ament_index_python |
+| External drivers | joy, micro_ros_agent, nmea_navsat_driver, ldlidar_stl_ros2 |
+| Python | OpenCV, NumPy, OpenVINO, Flask, pyserial |
 
-| Source imports or launch references | Purpose | Status |
-| --- | --- | --- |
-| rclcpp, rclpy, geometry_msgs, sensor_msgs, std_msgs | ROS nodes and messages | Required |
-| geographic_msgs, geodesy | GPS goal conversion in RADO | Required |
-| launch, launch_ros, ament_index_python | Launch and package discovery | Required |
-| joy | Gamepad input | Referenced externally |
-| micro_ros_agent | Five serial micro-ROS agent instances | Not bundled |
-| nmea_navsat_driver | GPS driver | Not bundled |
-| ldlidar_stl_ros2 | LD19 scan driver | Not bundled |
-| OpenCV, NumPy, OpenVINO | Camera processing and inference | Versions to verify |
-| Flask, pyserial | Dashboard, streaming, reset scripts | Versions to verify |
+Confirm and pin compatible external dependencies after a clean build. The bundled OpenVINO model uses both its XML and BIN files.
 
-Do not blindly install a dependency based on a legacy manifest. Reconcile manifests with actual imports and pin compatible non-ROS Python dependencies after a successful Linux build. The dependency versions and microcontroller firmware are not present in this baseline.
+## Bench-test sequence
 
-## 4. Bringup preparation
+Physically disable or isolate motion before software tests. Use the team's verified stop mechanism and supervision for powered trials.
 
-Check devices with `ls -l /dev/serial/by-id/` and `ls -l /dev/v4l/by-id/`. Legacy names `/dev/esp32_1` through `/dev/esp32_5` and `/dev/gps` may require persistent device aliases. The launch files also assume camera paths tied to an older machine.
+| Check | Pass criterion |
+| --- | --- |
+| Software | Source CI passes; intended packages build on the target Linux machine |
+| ROS graph | Correct names, types, rates and QoS; one active motion command owner |
+| Teleop | Correct axes, neutral, limits and disconnect behavior |
+| Micro-ROS | Each board is uniquely identified; communication and reconnect confirmed |
+| Sensors and vision | Correct units, frame mapping, freshness, cone classes and latency |
+| Arm and autonomy | Limits, state transitions and safe stops tested offline before field trials |
 
-Do not run mission launch files until the team's wiring register is complete, device paths have been checked and motion outputs are physically disabled.
+Record the commit, hardware version and observed result for each test. A process starting is not a successful hardware test.
+
+## Troubleshooting
+
+| Problem | Check first |
+| --- | --- |
+| Missing executable | Sourced distro/workspace, `colcon list`, `ros2 pkg executables <package>` |
+| Serial errors | Device register, stable aliases, permissions; legacy reset entry points are incomplete |
+| No commands | Gamepad mapping, motion ownership, topic type/QoS and neutral behavior |
+| No GPS/LiDAR | Driver installation, serial port, output topic and freshness |
+| Camera/feed fails | Real camera path, competing capture processes, camera settings |
+| Dashboard missing | Flask dependency and old workspace path; don't expose its debug server |
+| Model missing | Keep XML/BIN together; use the launch model_path parameter |
+| Unexpected motion | Stop motion, verify command ownership and sensor timestamps; replay offline |
+
+## Daily commits
+
+```bash
+git switch main
+git pull
+git switch -c fix/short-description
+# Make one focused change and test it.
+git status
+git diff
+git add <changed-files>
+git commit -m "Describe the change"
+git push -u origin fix/short-description
+```
+
+Use feature/fix/docs branches and teammate review for motion- or power-related changes. Record test evidence and untested limitations. Do not commit secrets, build outputs or large recordings. The lightweight source check (`python scripts/check_workspace.py`) validates syntax and manifests; it is not a full ROS build.

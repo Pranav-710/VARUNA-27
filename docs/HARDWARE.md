@@ -1,19 +1,42 @@
-# Hardware inventory — to verify
+# Hardware & wiring register
 
-Names below are **software references**, not confirmed components installed on the 2027 rover. Fill in the actual part numbers, revisions, power requirements and responsible owners once the team confirms the final assembly.
+The following entries are references extracted from the legacy software. The actual 2027 hardware, pinouts, electrical ratings and owner assignments require team verification.
 
-| Subsystem | Reference in inherited software | Actual hardware / owner / status |
+## Inventory
+
+| Subsystem | Legacy software reference | Current hardware / owner |
 | --- | --- | --- |
-| Main compute | Linux ROS 2 host | TBD |
-| Microcontrollers | Five serial aliases named esp32_1 through esp32_5 | TBD |
-| Drive | cmd_vel1 consumer | TBD |
-| Arm | cmd_vel2 and stepper_cmd consumers | TBD |
-| GPS | /dev/gps, nmea_navsat_driver | TBD |
+| Compute | Linux ROS 2 host | TBD |
+| Microcontrollers | ESP32 aliases 1 through 5 | TBD |
+| Drive | /cmd_vel1 | TBD |
+| Arm | /cmd_vel2, /stepper_cmd | TBD |
+| GPS | /dev/gps, NMEA driver | TBD |
 | LiDAR | LD19 launch reference | TBD |
-| IMU | Integer heading input | TBD |
-| Cameras | Lenovo, Logitech and other camera aliases | TBD |
-| Environmental sensors | BME280, MQ135 and NPK-related dashboard fields | TBD |
-| Power and protection | Not documented in supplied source | TBD |
-| PCB and IoT | Not supplied in this workspace | TBD |
+| IMU | Integer heading | TBD |
+| Cameras | Mission-specific camera aliases | TBD |
+| Science | BME280, MQ135, NPK dashboard fields | TBD |
+| Power, PCB, IoT | Not included in supplied workspace | TBD |
 
-For each component, attach the datasheet or manufacturer link, power rating, interface, connector and test record. Confirm whether the legacy model and sensor assumptions still apply.
+Confirm part numbers, revisions, datasheets, interfaces and power requirements before completing this register.
+
+## Device aliases
+
+| Legacy alias | Physical device and persistent identifier |
+| --- | --- |
+| /dev/esp32_1 | TBD |
+| /dev/esp32_2 | TBD |
+| /dev/esp32_3 | TBD |
+| /dev/esp32_4 | TBD |
+| /dev/esp32_5 | TBD |
+| /dev/gps | TBD |
+| Cameras / LiDAR | TBD |
+
+Use `ls -l /dev/serial/by-id/` and `ls -l /dev/v4l/by-id/` on the target machine to identify actual devices. Do not guess which board belongs to a motion subsystem.
+
+## Wiring records
+
+| Cable ID | From → to | Connector / pin / signal | Rating | Verification |
+| --- | --- | --- | --- | --- |
+| TBD | TBD | TBD | TBD | Pending |
+
+Record polarity, grounds, connector orientation, power-off continuity, protection specifications, labeling and strain relief. Review against datasheets and the actual harness before energizing; last year's wiring is not evidence that this year's connections are correct.

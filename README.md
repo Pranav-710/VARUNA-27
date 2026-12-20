@@ -1,43 +1,73 @@
+<div align="center">
+
 # VARUNA-27
 
-ROS 2 software workspace for the IRC 2027 rover. This repository starts with the inherited rover software from the previous competition cycle; the team will progressively integrate new hardware, firmware, and mission features.
+**Interplanetary rover software workspace · IRC 2027**
 
-> **Development baseline:** The mechanical assembly and remaining source files are not yet complete. The inherited code has not been validated on this year's rover. Do not treat a successful build as a successful hardware test.
+ROS 2 &nbsp;·&nbsp; C++ &nbsp;·&nbsp; Python &nbsp;·&nbsp; micro-ROS &nbsp;·&nbsp; OpenVINO
 
-## Packages
+[Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Hardware](docs/HARDWARE.md) · [Development backlog](docs/BACKLOG.md)
 
-| Package | Responsibility |
-| --- | --- |
-| [cpp_pubsub](src/cpp_pubsub/) | Dual-gamepad drive and arm command generation; GPS, heading, LiDAR and cone-based autonomous controller |
-| [py_pubsub](src/py_pubsub/) | Camera web streams, sensor dashboard and ESP32 serial reset scripts |
-| [my_launch](src/my_launch/) | Mission-specific launch profiles, joystick inputs and serial/sensor bringup |
-| [openvino_cone_detection](src/openvino_cone_detection/) | OpenVINO cone detection, model files and ROS 2 detection output |
+</div>
+
+---
+
+## Overview
+
+VARUNA-27 is the software workspace for our IRC 2027 rover. It combines operator control, autonomous navigation, computer vision, camera streaming, and sensor telemetry in a modular ROS 2 architecture.
+
+The repository currently contains the previous rover's software baseline. New firmware, electrical designs, and mission-specific updates will be integrated as the 2027 hardware comes together.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    J[Gamepads] --> T[Teleoperation]
+    S[GPS · IMU · LiDAR] --> N[Navigation]
+    C[Camera] --> V[OpenVINO]
+    V --> N
+    T --> M["Motion commands"]
+    N --> M
+    M -. "Firmware interface" .-> H["Drive / arm controllers"]
+    C --> D["Operator web interface"]
+    E[Science sensors] --> D
+```
+
+Teleoperation and autonomous control currently share command topics. Use only one command owner at a time until arbitration and failsafes are implemented and tested. Dashed links indicate interfaces that still need firmware verification.
+
+## Workspace
+
+| ROS 2 package | Purpose |
+| :--- | :--- |
+| [`cpp_pubsub`](src/cpp_pubsub/) | Drive and arm teleoperation, GPS navigation, LiDAR obstacle handling |
+| [`py_pubsub`](src/py_pubsub/) | Camera streaming, live sensor dashboard, ESP32 reset utilities |
+| [`my_launch`](src/my_launch/) | Mission bringup, external drivers, joystick and micro-ROS processes |
+| [`openvino_cone_detection`](src/openvino_cone_detection/) | Cone perception, model inference and detection messages |
 
 ## Getting started
 
-On the team's ROS 2 Linux machine, from the repository root:
+From the workspace root on the team's ROS 2 Linux machine:
 
 ```bash
-source /opt/ros/<confirmed-distro>/setup.bash
+source /opt/ros/<distro>/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
-colcon list
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-Replace the distribution placeholder with the team-approved installation. The legacy manifests are incomplete; see the [setup guide](docs/SETUP.md) for dependencies requiring confirmation. Start with software-only inspection and bench tests before enabling actuators.
+Use the team's confirmed ROS distribution instead of `<distro>`. External drivers and Python dependencies still need verification. See the [setup guide](docs/SETUP.md) before launching hardware.
 
-## Engineering documentation
+## Development priorities
 
-- [Setup and dependencies](docs/SETUP.md)
-- [Software architecture and launch profiles](docs/ARCHITECTURE.md)
-- [ROS 2 interfaces](docs/ROS2_INTERFACE.md)
-- [Hardware inventory](docs/HARDWARE.md) and [wiring register](docs/WIRING.md)
-- [Subsystem test checklist](docs/TESTING.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Prioritized improvement backlog](docs/BACKLOG.md)
-- [Contribution workflow](CONTRIBUTING.md) and [change history](CHANGELOG.md)
+- **Control:** verify command ownership, watchdogs, safe stop, joystick mapping and arm interfaces.
+- **Bringup:** replace duplicated reset scripts; parameterize serial aliases and camera devices.
+- **Perception:** validate cone detection, frame rates and model compatibility.
+- **Hardware:** integrate and document the current rover's firmware, wiring and PCB files.
 
-## Repository policy
+See the [development backlog](docs/BACKLOG.md) for specific tasks and acceptance criteria.
 
-Keep experimental changes on short-lived branches, log the tests performed, and never commit credentials or generated build directories. The cone model is inherited; confirm its training-data, model and redistribution rights before making this repository public. Repository-wide licensing remains a team decision.
+---
+
+**Development status:** Inherited software baseline. Current-year hardware integration and full ROS 2 build are pending. The source-only CI check validates Python syntax and package XML, not rover behavior.
+
+Keep the repository private until the team has verified code and model redistribution rights.
