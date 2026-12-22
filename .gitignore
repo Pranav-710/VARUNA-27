@@ -1,7 +1,7 @@
 # ROS 2 / colcon workspace output
-/build/
-/install/
-/log/
+build/
+install/
+log/
 
 # Python generated files and local environments
 __pycache__/
@@ -28,5 +28,13 @@ Thumbs.db
 *.mcap
 *.log
 *.tmp
+*.zip
+*.o
+*.a
+*.so
+*.exe
+.coverage
+coverage.xml
+htmlcov/
 
 # The existing OpenVINO XML/BIN model is intentionally tracked.
