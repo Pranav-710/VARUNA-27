@@ -1,11 +1,10 @@
 cmake_minimum_required(VERSION 3.8)
 project(cpp_pubsub)
 
-if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -13,37 +12,33 @@ find_package(geometry_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geographic_msgs REQUIRED)
 find_package(geodesy REQUIRED)
-# uncomment the following section in order to fill in
-# further dependencies manually.
-# find_package(<dependency> REQUIRED)
 
-add_executable(2ps4 src/ps4_combined.cpp)
-ament_target_dependencies(2ps4 rclcpp geometry_msgs sensor_msgs)
+function(rover_node target source)
+  add_executable(${target} src/${source}.cpp)
+  target_compile_features(${target} PRIVATE cxx_std_17)
+  ament_target_dependencies(${target} rclcpp sensor_msgs ${ARGN})
+  install(TARGETS ${target} DESTINATION lib/${PROJECT_NAME})
+endfunction()
 
-add_executable(ps4_abex src/ps4_abex.cpp)
-ament_target_dependencies(ps4_abex rclcpp geometry_msgs sensor_msgs std_msgs)
-
-add_executable(rado_final src/rado_final.cpp)
-ament_target_dependencies(rado_final geodesy rclcpp geometry_msgs sensor_msgs std_msgs geographic_msgs)
-
-
-
+# Keep the established mapping and the NUC mapping under different commands.
+rover_node(ps4 ps4_teleop geometry_msgs)
+rover_node(2ps4 ps4_combined geometry_msgs)
+rover_node(nuc_2ps4 ps4_nuc geometry_msgs)
+rover_node(ps4_abex ps4_abex geometry_msgs std_msgs)
+rover_node(gps_sub gps_sub geometry_msgs std_msgs)
+rover_node(lidarmin lidar_min_dist)
+rover_node(rado_final rado_final geometry_msgs std_msgs geodesy geographic_msgs)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_scan test/test_scan.cpp)
+  ament_target_dependencies(test_scan sensor_msgs)
+  ament_add_gtest(test_joystick test/test_joystick.cpp)
+  ament_target_dependencies(test_joystick sensor_msgs geometry_msgs)
 endif()
-install(TARGETS
-  2ps4
-  ps4_abex
-  rado_final
-  DESTINATION lib/${PROJECT_NAME})
 
 ament_package()
