@@ -1,0 +1,254 @@
+<html>
+<head>
+    <title>Multi-Camera Stream</title>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: Arial;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        h2 {
+            color: #3498db;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        .cam-section {
+            flex: 1;
+        }
+        .cam-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .cam-box {
+            margin: 10px;
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .cam-title {
+            color: #3498db;
+            margin-bottom: 10px;
+            text-transform: capitalize;
+            text-align: center;
+        }
+        .cam-port {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        img {
+            border-radius: 8px;
+            border: 2px solid #444;
+            display: block;
+        }
+        .normal-cam {
+            width: 320px;
+            height: 240px;
+        }
+        .overlay-cam {
+            width: 640px;
+            height: 213px;
+        }
+        .sidebar {
+            width: 350px;
+            flex-shrink: 0;
+        }
+        .gps-container, .imu-container {
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 20px;
+            margin-bottom: 20px;
+        }
+        .gps-title, .imu-title {
+            color: #3498db;
+            margin-bottom: 15px;
+            margin-top: 0;
+        }
+        .gps-data, .imu-data {
+            color: #fff;
+            font-size: 14px;
+            text-align: left;
+            line-height: 1.8;
+        }
+        .gps-label, .imu-label {
+            color: #888;
+            display: inline-block;
+            width: 150px;
+        }
+        .covariance {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+        .info-text {
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .direction-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #3498db;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+    </style>
+    <script>
+        let overlayMode = false;
+
+        function formatValue(value) {
+            if (!Number.isFinite(value)) {
+                return 'nan';
+            }
+            return value;
+        }
+
+        function getCardinalDirection(yaw) {
+            const normalized = ((yaw % 360) + 360) % 360;
+            const directions = [
+                { max: 22.5, dir: 'N' },
+                { max: 67.5, dir: 'NE' },
+                { max: 112.5, dir: 'E' },
+                { max: 157.5, dir: 'SE' },
+                { max: 202.5, dir: 'S' },
+                { max: 247.5, dir: 'SW' },
+                { max: 292.5, dir: 'W' },
+                { max: 337.5, dir: 'NW' },
+                { max: 360, dir: 'N' }
+            ];
+
+            for (let i = 0; i < directions.length; i++) {
+                if (normalized < directions[i].max) {
+                    return directions[i].dir;
+                }
+            }
+            return 'N';
+        }
+
+        function updateData() {
+            fetch('/gps_data')
+                .then(response => response.json())
+                .then(data => {
+                    let lat = formatValue(data.latitude);
+                    let lon = formatValue(data.longitude);
+                    let alt = formatValue(data.altitude);
+
+                    document.getElementById('latitude').textContent =
+                        lat === 'nan' ? 'nan' : lat.toFixed(6);
+                    document.getElementById('longitude').textContent =
+                        lon === 'nan' ? 'nan' : lon.toFixed(6);
+                    document.getElementById('altitude').textContent =
+                        alt === 'nan' ? 'nan' : alt.toFixed(2);
+                    document.getElementById('status').textContent = data.status;
+                    document.getElementById('cov_type').textContent = data.position_covariance_type;
+
+                    let covStr = data.position_covariance.map(v => {
+                        if (!Number.isFinite(v)) return 'nan';
+                        return v.toFixed(3);
+                    }).join(', ');
+                    document.getElementById('covariance').textContent = '[' + covStr + ']';
+                })
+                .catch(error => console.error('Error:', error));
+
+            fetch('/imu_data')
+                .then(response => response.json())
+                .then(data => {
+                    let yawValue = data.value;
+                    let direction = getCardinalDirection(yawValue);
+                    document.getElementById('imu_value').textContent = yawValue + '°';
+                    document.getElementById('imu_direction').textContent = direction;
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function toggleOverlayMode() {
+            overlayMode = !overlayMode;
+            fetch('/toggle_overlay', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({enabled: overlayMode})
+            }).then(() => {
+                // Update image class
+                let lenovoImg = document.querySelector('.lenovo-cam');
+                if (!lenovoImg) return;
+                if (overlayMode) {
+                    lenovoImg.classList.remove('normal-cam');
+                    lenovoImg.classList.add('overlay-cam');
+                } else {
+                    lenovoImg.classList.remove('overlay-cam');
+                    lenovoImg.classList.add('normal-cam');
+                }
+                // Force reload the image
+                lenovoImg.src = '/video/lenovo?' + new Date().getTime();
+            });
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'w' || event.key === 'W') {
+                toggleOverlayMode();
+            }
+        });
+
+        setInterval(updateData, 1000);
+        window.onload = updateData;
+    </script>
+</head>
+<body>
+    <div class="main-container">
+        <div class="cam-section">
+            <h2>Multi-Camera Stream</h2>
+            <p class="info-text">Press 'W' to toggle Lenovo camera overlay mode (3:1 aspect ratio)</p>
+            <div class="cam-container">
+                {% for cam_name in cam_names %}
+                    <div class="cam-box">
+                        <h3 class="cam-title">{{ descriptions[cam_name] }}</h3>
+                        <p class="cam-port">{{ cam_name }}</p>
+                        <img src="/video/{{ cam_name }}" class="{{ cam_name }}-cam normal-cam">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="sidebar">
+            <div class="imu-container">
+                <h3 class="imu-title">IMU Data (Yaw from North)</h3>
+                <div class="imu-data">
+                    <div><span class="imu-label">Value:</span> <span id="imu_value">0°</span></div>
+                    <div><span class="imu-label">Direction:</span> <span id="imu_direction" class="direction-badge">N</span></div>
+                </div>
+            </div>
+            <div class="gps-container">
+                <h3 class="gps-title">GPS Data</h3>
+                <div class="gps-data">
+                    <div><span class="gps-label">Latitude:</span> <span id="latitude">nan</span>°</div>
+                    <div><span class="gps-label">Longitude:</span> <span id="longitude">nan</span>°</div>
+                    <div><span class="gps-label">Altitude:</span> <span id="altitude">nan</span> m</div>
+                    <div><span class="gps-label">Status:</span> <span id="status">No Data</span></div>
+                    <div><span class="gps-label">Covariance Type:</span> <span id="cov_type">0</span></div>
+                    <div><span class="gps-label">Position Covariance:</span></div>
+                    <div class="covariance" id="covariance">[nan, nan, nan, nan, nan, nan, nan, nan, nan]</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

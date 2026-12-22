@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MicroROS Sensor Dashboard</title>
+    <title>VARUNA-27 · Sensor dashboard</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -493,7 +493,7 @@
             </div>
             <div class="menu-item" id="camera-link">
                 <i class="fas fa-video"></i>
-                <a href = "http://192.168.1.25:5000"></a>
+                <span>View cameras</span>
             </div>
         </div>
     </div>
@@ -501,7 +501,7 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="dashboard-header">
-            <h1 id="page-title">MicroROS Sensor Dashboard</h1>
+            <h1 id="page-title">VARUNA-27 · Sensor dashboard</h1>
             <div style="display: flex; align-items: center;">
                 <div class="status-indicator">
                     <div class="status-dot" id="connection-status"></div>
@@ -509,7 +509,7 @@
                 </div>
                 <button class="camera-button" id="camera-button">
                     <i class="fas fa-video"></i>
-                    <a href = "http://192.168.1.25:5000">View Cameras</a>
+                    View cameras
                 </button>
             </div>
         </div>
@@ -740,7 +740,7 @@
                         <div class="card-icon gas-icon">
                             <i class="fas fa-wind"></i>
                         </div>
-                        <div class="card-title">Gas Concentrations</div>
+                        <div class="card-title">Gas estimates (uncalibrated)</div>
                         <div class="sensor-status" id="mq135-status-indicator">--</div>
                     </div>
                     <div class="gas-values">
@@ -870,7 +870,7 @@
         
         <!-- MQ135 Section -->
         <div class="category-section" id="mq135-section" style="display: none;">
-            <h2 class="category-title">MQ135 Gas Sensor</h2>
+            <h2 class="category-title">MQ135 gas estimates (uncalibrated)</h2>
             <div class="container">
                 <!-- CO Card -->
                 <div class="card">
@@ -1456,6 +1456,14 @@
             }
         }
         
+        const cameraUrl = new URL('/', window.location.href);
+        cameraUrl.port = '5000';
+        for (const id of ['camera-button', 'camera-link']) {
+            document.getElementById(id).addEventListener('click', () => {
+                window.location.assign(cameraUrl.href);
+            });
+        }
+
         // Sidebar navigation
         document.querySelectorAll('.menu-item[data-section]').forEach(item => {
             item.addEventListener('click', function() {
@@ -1477,7 +1485,7 @@
                 // Show selected section
                 if (section === 'all') {
                     document.getElementById('all-section').style.display = 'block';
-                    document.getElementById('page-title').textContent = 'MicroROS Sensor Dashboard';
+                    document.getElementById('page-title').textContent = 'VARUNA-27 · Sensor dashboard';
                 } else if (section === 'bme280') {
                     document.getElementById('bme280-section').style.display = 'block';
                     document.getElementById('page-title').textContent = 'BME280 Sensor Data';

@@ -1,23 +1,40 @@
-import serial
+"""Reset a single ESP32 over its USB serial bridge."""
+
+import argparse
 import time
 
-# Replace with the correct port for the ESP32
-port = "/dev/esp32_1"  # For Linux/Mac
-# port = "COM3"        # For Windows
+import serial
 
-baudrate = 115200  # Standard ESP32 baud rate
 
-with serial.Serial(port, baudrate) as ser:
-    # Trigger reset
-    ser.dtr = False  # Set DTR low
-    ser.rts = True   # Set RTS high
-    time.sleep(0.1)  # Short delay for reset
-    ser.dtr = True   # Set DTR high again
-    ser.rts = False  # Set RTS low again
+def reset(port, baudrate):
+    """Pulse RTS with DTR deasserted, then release both lines."""
+    with serial.Serial(port, baudrate, exclusive=True) as ser:
+        ser.dtr = False
+        ser.rts = True
+        try:
+            time.sleep(0.1)
+        finally:
+            ser.rts = False
 
-    # Ensure both DTR and RTS are released (set to high)
-    ser.dtr = True
-    ser.rts = True
 
-    print("ESP32 reset successfully and returned to normal mode.")
+def main(argv=None, *, board=1):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', default=f'/dev/esp32_{board}')
+    parser.add_argument('--baud', default=115200, type=int)
+    parser.add_argument('--dry-run', action='store_true', help='Print port without opening it')
+    args = parser.parse_args(argv)
+    if args.baud <= 0:
+        parser.error('baud must be positive')
+    if args.dry_run:
+        print(f'Would reset {args.port} at {args.baud}')
+        return 0
+    try:
+        reset(args.port, args.baud)
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f'ESP32 reset failed on {args.port}: {exc}\n')
+    print(f'Reset pulse sent to {args.port}')
+    return 0
 
+
+if __name__ == '__main__':
+    raise SystemExit(main())

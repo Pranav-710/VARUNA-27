@@ -1,0 +1,174 @@
+<html>
+<head>
+    <title>Multi-Camera Stream</title>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: Arial;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        h2 {
+            color: #3498db;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+        .cam-section {
+            flex: 1;
+        }
+        .cam-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .cam-box {
+            margin: 10px;
+            background: #222;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .cam-title {
+            color: #3498db;
+            margin-bottom: 10px;
+            text-transform: capitalize;
+            text-align: center;
+        }
+        .cam-port {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        img {
+            width: 320px;
+            height: 240px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            display: block;
+        }
+        .sidebar {
+            width: 400px;
+            flex-shrink: 0;
+        }
+        .gps-container {
+            background: #222;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 20px;
+        }
+        .gps-title {
+            color: #3498db;
+            margin-bottom: 20px;
+            margin-top: 0;
+            font-size: 20px;
+        }
+        .gps-data {
+            color: #fff;
+            font-size: 16px;
+            text-align: left;
+            line-height: 2.2;
+        }
+        .gps-label {
+            color: #888;
+            display: inline-block;
+            width: 170px;
+            font-weight: bold;
+        }
+        .gps-value {
+            color: #fff;
+        }
+        .covariance-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+        }
+        .covariance {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 8px;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+    </style>
+    <script>
+        function formatValue(value) {
+            if (!Number.isFinite(value)) {
+                return 'nan';
+            }
+            return value;
+        }
+
+        function updateGPS() {
+            fetch('/gps_data')
+                .then(response => response.json())
+                .then(data => {
+                    let lat = formatValue(data.latitude);
+                    let lon = formatValue(data.longitude);
+                    let alt = formatValue(data.altitude);
+
+                    document.getElementById('latitude').textContent =
+                        lat === 'nan' ? 'nan' : lat.toFixed(6);
+                    document.getElementById('longitude').textContent =
+                        lon === 'nan' ? 'nan' : lon.toFixed(6);
+                    document.getElementById('altitude').textContent =
+                        alt === 'nan' ? 'nan' : alt.toFixed(2);
+                    document.getElementById('status').textContent = data.status;
+                    document.getElementById('cov_type').textContent = data.position_covariance_type;
+
+                    let covStr = data.position_covariance.map(v => {
+                        if (!Number.isFinite(v)) return 'nan';
+                        return v.toFixed(3);
+                    }).join(', ');
+                    document.getElementById('covariance').textContent = '[' + covStr + ']';
+                })
+                .catch(error => console.error('Error:', error));
+        }
+        setInterval(updateGPS, 1000);
+        window.onload = updateGPS;
+    </script>
+</head>
+<body>
+    <div class="main-container">
+        <div class="cam-section">
+            <h2>Multi-Camera Stream (Optimized for SSH)</h2>
+            <div class="cam-container">
+                {% for cam_name in cam_names %}
+                    <div class="cam-box">
+                        <h3 class="cam-title">{{ descriptions[cam_name] }}</h3>
+                        <p class="cam-port">{{ cam_name }}</p>
+                        <img src="/video/{{ cam_name }}">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="sidebar">
+            <div class="gps-container">
+                <h3 class="gps-title">GPS Data</h3>
+                <div class="gps-data">
+                    <div><span class="gps-label">Latitude:</span> <span class="gps-value" id="latitude">nan</span>°</div>
+                    <div><span class="gps-label">Longitude:</span> <span class="gps-value" id="longitude">nan</span>°</div>
+                    <div><span class="gps-label">Altitude:</span> <span class="gps-value" id="altitude">nan</span> m</div>
+                    <div><span class="gps-label">Status:</span> <span class="gps-value" id="status">No Data</span></div>
+                    <div class="covariance-section">
+                        <div><span class="gps-label">Covariance Type:</span> <span class="gps-value" id="cov_type">0</span></div>
+                        <div><span class="gps-label">Position Covariance:</span></div>
+                        <div class="covariance" id="covariance">[nan, nan, nan, nan, nan, nan, nan, nan, nan]</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

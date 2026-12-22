@@ -3,19 +3,23 @@
 <package format="3">
   <name>py_pubsub</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>NUC camera streams, science dashboard and serial reset utilities.</description>
   <maintainer email="rover@todo.todo">rover</maintainer>
   <license>TODO: License declaration</license>
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
-  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>opencv-python</exec_depend>
-  
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-flask</exec_depend>
+  <exec_depend>python3-serial</exec_depend>
+
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
   <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-werkzeug</test_depend>
   <test_depend>python3-pytest</test_depend>
 
   <export>

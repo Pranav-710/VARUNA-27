@@ -1,0 +1,22 @@
+<html>
+<head>
+    <title>Multi-Camera Stream</title>
+    <style>
+        body { text-align: center; background: #111; color: #fff; font-family: Arial; }
+        .cam-container { display: flex; justify-content: center; flex-wrap: wrap; }
+        .cam-box { margin: 10px; background: #222; padding: 10px; border-radius: 10px; }
+        img { width: 320px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h2>Low-Quality Multi-Camera Stream (Optimized for SSH)</h2>
+    <div class="cam-container">
+        {% for cam_id in cam_ids %}
+            <div class="cam-box">
+                <h3>Camera {{ cam_id }}</h3>
+                <img src="/video/{{ cam_id }}">
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
