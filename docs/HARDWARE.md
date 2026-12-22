@@ -6,12 +6,12 @@ The following entries are references extracted from the legacy software. The act
 
 | Subsystem | Legacy software reference | Current hardware / owner |
 | --- | --- | --- |
-| Compute | Linux ROS 2 host | TBD |
+| Compute | Intel NUC, Ubuntu 24.04, ROS 2 Jazzy | Confirm NUC model and owner |
 | Microcontrollers | ESP32 aliases 1 through 5 | TBD |
 | Drive | /cmd_vel1 | TBD |
 | Arm | /cmd_vel2, /stepper_cmd | TBD |
 | GPS | /dev/gps, NMEA driver | TBD |
-| LiDAR | LD19 launch reference | TBD |
+| LiDAR | LD19, ldlidar_stl_ros2, /scan | Confirm port and mount |
 | IMU | Integer heading | TBD |
 | Cameras | Mission-specific camera aliases | TBD |
 | Science | BME280, MQ135, NPK dashboard fields | TBD |
@@ -20,6 +20,8 @@ The following entries are references extracted from the legacy software. The act
 Confirm part numbers, revisions, datasheets, interfaces and power requirements before completing this register.
 
 ## Device aliases
+
+[Hardware profiles](NUC.md) support one, two, three or five serial agents. The per-board port is shared by the reset script and the matching agent. Confirm physical identities even when the alias strings differ. The installed LD19 launch file may use /dev/ttyUSB0. Avoid assigning that same USB bridge to an ESP32 or the GPS.
 
 | Legacy alias | Physical device and persistent identifier |
 | --- | --- |

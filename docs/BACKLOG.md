@@ -1,28 +1,31 @@
-# Development backlog
+# Integration checklist
 
-These are actionable findings from the original workspace. Keep fixes small, update relevant documentation and attach bench/simulation evidence before merging.
+Track test results against a commit, hardware revision and operator. Update the [hardware register](HARDWARE.md) when a device assignment is confirmed.
 
-## Priority 0 — motion and bringup
+## Before powered motion
 
-- [ ] **Command arbitration:** teleop and RADO publish to the same drive/arm topics. Establish one active owner and verify mode changes and safe stops.
-- [ ] **Joystick validation:** check axis/button bounds, neutral/deadband, limits and stale commands; test short messages and controller loss.
-- [ ] **Stepper stop:** ABEX publishes only when a button is pressed. Confirm the receiver contract and test release/timeout.
-- [ ] **Autonomous timing:** RADO control and its drop sequence depend on GPS callbacks. Separate control timing from sensor updates; validate freshness and loss-of-data behavior.
-- [ ] **ESP32 reset:** five nearly identical scripts perform I/O at import and lack the registered `main()` entry point. Replace them with one parameterized utility and verify each controller safely.
+- [ ] **Drive and arm** — Verify one command owner, receiver timeout, neutral, controller disconnect, physical stop and direction limits on an isolated bench.
+- [ ] **Arm team** — Confirm whether firmware expects `2ps4` or `nuc_2ps4`. Verify the ABEX stepper release and LED command contract.
+- [ ] **ROS team** — Measure GPS, heading and scan rates, test dropped inputs and confirm the LD19 forward axis. Decouple the RADO control loop and drop timing from GPS. Validate behavior when either stream stops.
+- [ ] **Electronics** — Verify board identities and the RTS/DTR reset sequence with motion disabled. Confirm each serial agent reconnects to the expected board.
 
-## Priority 1 — portability and integration
+## Perception and telemetry
 
-- [ ] Fix the old `orion_ws` dashboard path; install a proper executable and replace brittle fixed startup delays where possible.
-- [ ] Share camera configuration and capture logic across the four mission streams; verify each view before removing redundant variants.
-- [ ] Disable the Flask debug deployment, define trusted network access, and remove uncalibrated gas estimates or label them appropriately.
-- [ ] Complete package metadata and dependencies; validate a clean build on the agreed ROS distribution.
-- [ ] Parameterize cone thresholds, frame geometry, navigation limits and goal selection; record test settings and perception results.
+- [ ] Check OpenVINO runtime, camera ownership, model output classes, frame rate, confidence thresholds and end-to-end latency on the NUC.
+- [ ] Record the camera paths and confirm all feeds with the detector active. Restrict the web feeds to the operator network.
+- [ ] Verify the 11 science fields against firmware. Calibrate sensors and replace the illustrative gas estimates before interpreting concentrations.
 
-## Priority 2 — maintainability
+## Repository maintenance
 
-- [ ] Verify the missing firmware, then replace overloaded arrays and Twist fields with typed interfaces where useful.
-- [ ] Agree on package/naming conventions and rename only after mapping existing consumers.
-- [ ] Add independent unit and simulation tests for joystick, navigation and perception behavior.
-- [ ] Add firmware, PCB, wiring and IoT sources when the team provides them; confirm cone model and dataset redistribution rights before public release.
+- [ ] Add firmware, wiring, PCB and IoT files only when their current revisions are available.
+- [ ] Confirm maintainers, licenses, model and dataset rights before redistribution.
+- [ ] Extend the source-only GitHub workflow with a Jazzy build and hardware-independent ROS tests.
 
-No listed task is marked complete until the team tests it.
+## Completed in the NUC integration
+
+- [x] Separate the NOIR-26 experiments and generated output from active packages.
+- [x] Preserve current mission names and isolate the alternate arm mapping.
+- [x] Match the Jazzy LD19 topic and test full-circle and signed scans.
+- [x] Repair reset entry points and order each agent after its reset.
+- [x] Install the dashboard, share camera handling and label uncalibrated readings.
+- [x] Build all four packages on Jazzy and test the offline paths.
