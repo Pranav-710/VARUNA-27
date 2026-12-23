@@ -20,11 +20,11 @@ ros2 launch my_launch rado_launch.launch.py --show-args
 | `abex_launch.launch.py` | 5 | ABEX cameras, GPS and science dashboard |
 | `rado_sensors.launch.py` | 5 | LD19 and GPS |
 
-Each row starts one serial agent per board. Default aliases start at `/dev/esp32_1`. For a single-board bench test with actuators isolated and the device identity confirmed, the following starts only the serial agent.
+Each row starts one serial agent per board. Default aliases start at `/dev/esp1`. For a single-board bench test with actuators isolated and the device identity confirmed, the following starts only the serial agent.
 
 ```bash
 ros2 launch my_launch orion_drive.launch.py \
-  port_1:=/dev/esp32_1 reset:=false camera:=false teleop:=false
+  port_1:=/dev/esp1 reset:=false camera:=false teleop:=false
 ```
 
 - Override `port_1` through `port_N` as needed. Use one unique physical device per agent and close serial monitors first.

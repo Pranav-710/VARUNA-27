@@ -47,7 +47,7 @@ def profile(boards, *, camera=None, gps=False, lidar=False, dashboard=False, con
     actions = [DeclareLaunchArgument('reset', default_value='true',
                                      description='Pulse RTS before each serial agent starts')]
     for i in range(1, boards + 1):
-        actions.append(DeclareLaunchArgument(f'port_{i}', default_value=f'/dev/esp32_{i}'))
+        actions.append(DeclareLaunchArgument(f'port_{i}', default_value=f'/dev/esp{i}'))
     actions.append(OpaqueFunction(function=start_boards, args=[boards]))
     if camera:
         actions.append(DeclareLaunchArgument('camera', default_value='true'))

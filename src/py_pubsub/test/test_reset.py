@@ -11,7 +11,7 @@ def test_alias(index, capsys):
     with patch('serial.Serial') as serial:
         module = importlib.import_module('py_pubsub.esp32_rst' + str(index or ''))
         assert module.main(['--dry-run']) == 0
-        assert f'/dev/esp32_{index + 1} at 115200' in capsys.readouterr().out
+        assert f'/dev/esp{index + 1} at 115200' in capsys.readouterr().out
         serial.assert_not_called()
 
 

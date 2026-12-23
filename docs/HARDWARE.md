@@ -23,13 +23,13 @@ Confirm part numbers, revisions, datasheets, interfaces and power requirements b
 
 [Hardware profiles](NUC.md) support one, two, three or five serial agents. The per-board port is shared by the reset script and the matching agent. Confirm physical identities even when the alias strings differ. The installed LD19 launch file may use /dev/ttyUSB0. Avoid assigning that same USB bridge to an ESP32 or the GPS.
 
-| Legacy alias | Physical device and persistent identifier |
+| NUC device alias | Physical device and persistent identifier |
 | --- | --- |
-| /dev/esp32_1 | TBD |
-| /dev/esp32_2 | TBD |
-| /dev/esp32_3 | TBD |
-| /dev/esp32_4 | TBD |
-| /dev/esp32_5 | TBD |
+| /dev/esp1 | TBD |
+| /dev/esp2 | TBD |
+| /dev/esp3 | TBD |
+| /dev/esp4 | TBD |
+| /dev/esp5 | TBD |
 | /dev/gps | TBD |
 | Cameras / LiDAR | TBD |
 

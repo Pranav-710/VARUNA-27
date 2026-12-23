@@ -19,7 +19,7 @@ def reset(port, baudrate):
 
 def main(argv=None, *, board=1):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port', default=f'/dev/esp32_{board}')
+    parser.add_argument('--port', default=f'/dev/esp{board}')
     parser.add_argument('--baud', default=115200, type=int)
     parser.add_argument('--dry-run', action='store_true', help='Print port without opening it')
     args = parser.parse_args(argv)
