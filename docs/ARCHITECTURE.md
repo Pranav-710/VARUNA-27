@@ -1,50 +1,81 @@
-# Architecture & ROS 2 interfaces
+# ROS 2 architecture
 
-This guide describes the inherited source, not a verified 2027 deployment. The external drivers and controller firmware are not all included in the repository.
+[Overview](../README.md) · [Launch profiles](LAUNCH.md) · [Hardware](HARDWARE.md) · [Roadmap](ROADMAP.md)
 
-## Control and perception
+The NUC has three main jobs. It translates gamepad inputs into commands, combines sensor and vision data for autonomous control, and serves camera and science views to the operator. The ESP32 firmware sits outside this repository, so the command descriptions below stop at the ROS interface.
 
-- `2ps4` and `ps4_abex` are alternate dual-gamepad controllers. Both publish drive and arm commands; ABEX additionally sends stepper/LED commands.
-- `rado_final` reads GPS goal and cone class through a terminal prompt, then uses a state machine for navigation, cone search/approach, alignment, final approach and object drop.
-- The OpenVINO perception node captures camera frames and publishes cone coordinates. Dashboard and camera servers expose operator views.
-- There is no verified command multiplexer. Do not operate manual and autonomous motion publishers together.
+## Topic reference
 
-## Topic register
+Names are shown at the root namespace. The detector publishes relative `cone_coordinates` and the science dashboard subscribes to relative `sensor_data_live`. Their resolved names change if you put those nodes in another namespace.
 
-| Topic | Type | Publisher → subscriber |
+| Topic | ROS message type | Publisher | Consumer |
+| --- | --- | --- | --- |
+| `/joy1`, `/joy2` | `sensor_msgs/msg/Joy` | `joy_node1`, `joy_node2` | Selected teleop controller |
+| `/cmd_vel1` | `geometry_msgs/msg/Twist` | Teleop or `rado_final` | Drive interface |
+| `/cmd_vel2` | `geometry_msgs/msg/Twist` | Teleop or `rado_final` | Arm interface |
+| `/stepper_cmd` | `std_msgs/msg/Int8` | `ps4_abex` | Stepper and LED interface |
+| `/fix` | `sensor_msgs/msg/NavSatFix` | NMEA GPS driver | RADO, ABEX, Auto and Recon |
+| `/imu_data` | `std_msgs/msg/Int32` | External heading source | RADO and ABEX |
+| `/ldlidar_node/scan` | `sensor_msgs/msg/LaserScan` | LD19 driver if configured to match | RADO |
+| `/cone_coordinates` | `std_msgs/msg/Float32MultiArray` | OpenVINO detector | RADO |
+| `/sensor_data_live` | `std_msgs/msg/Float32MultiArray` | External science publisher | Flask science dashboard |
+
+The local controllers use queue depth 10. Check `ros2 topic info /fix --verbose` and the equivalent command for each sensor. Match the message type, reliability and durability at both endpoints. Confirm that samples actually arrive with `ros2 topic hz /fix`.
+
+## Manual control
+
+The [CMake targets](../src/cpp_pubsub/CMakeLists.txt) install two teleop executables. Both use the ROS node name `dual_ps4_node`. Run one controller at a time and use the executable name in the process list to distinguish the two.
+
+- **Drive pad** — Both programs copy `/joy1` axis 1 to `linear.x` and axis 3 to `angular.z` on `/cmd_vel1`. The code uses raw axes. Confirm physical scaling at the receiver.
+- **Arm pad** — With buttons 0–3 released, both copy `/joy2` axis 1 to `linear.x` and negate axis 3 for `angular.z` on `/cmd_vel2`.
+- **Modified arm inputs** — The same buttons have different meanings in each executable.
+
+| Button index | [`2ps4`](../src/cpp_pubsub/src/ps4_combined.cpp) routes axis 1 to | [`ps4_abex`](../src/cpp_pubsub/src/ps4_abex.cpp) sends on `/stepper_cmd` |
 | --- | --- | --- |
-| `/joy1`, `/joy2` | sensor_msgs/msg/Joy | joy node → teleop |
-| `/cmd_vel1` | geometry_msgs/msg/Twist | teleop or RADO → drive firmware (TBD) |
-| `/cmd_vel2` | geometry_msgs/msg/Twist | teleop or RADO → arm firmware (TBD) |
-| `/stepper_cmd` | std_msgs/msg/Int8 | ABEX teleop → firmware (TBD) |
-| `/fix` | sensor_msgs/msg/NavSatFix | GPS driver → RADO, camera dashboard |
-| `/imu_data` | std_msgs/msg/Int32 | IMU publisher (TBD) → RADO, ABEX dashboard |
-| `/ldlidar_node/scan` | sensor_msgs/msg/LaserScan | LD19 driver → RADO |
-| `/cone_coordinates` | std_msgs/msg/Float32MultiArray | OpenVINO detector → RADO |
-| `/sensor_data_live` | std_msgs/msg/Float32MultiArray | sensor publisher (TBD) → Flask dashboard |
+| 0 | `linear.y` | `-10` LED off |
+| 1 | `linear.z` | `+1` stepper direction |
+| 2 | `angular.x` | `+10` LED on |
+| 3 | `angular.y` | `-1` stepper direction |
 
-Relative topic names resolve under the node's namespace. Most local endpoints specify depth 10; use `ros2 topic info <topic> -v` to verify actual QoS compatibility and measure frequency on the target system.
+ABEX checks buttons in the order 3, 1, 2, 0. It does not send a stepper stop message on release. Neither controller checks array bounds before indexing. Receiver timeouts and stop behavior need bench verification.
 
-### Legacy message contracts
+## Autonomous control
 
-- Drive: joystick `axes[1]` → linear.x; `axes[3]` → angular.z. These direct axes are not verified physical velocities.
-- Arm: the normal teleop routes joystick axes to Twist fields based on buttons. Verify meanings, signs and limits against firmware.
-- ABEX stepper: -1/+1 are direction commands; +10/-10 are LED commands. Confirm neutral and timeout behavior at the receiver.
-- Heading: `/imu_data` is interpreted as degrees, converted to radians. Confirm reference axis, sign and wrapping.
-- Cone array: repeating `[index, center_x_px, center_y_px, class_id]`. Four zeros means no detection. Class IDs 1–7: yellow, blue, orange, large orange, red, green, others.
-- Sensor array positions 0–10: MQ135 raw, temperature, humidity, pressure, soil moisture, soil temperature, soil conductivity, pH, nitrogen, phosphorus, potassium. Confirm units and validity with firmware; dashboard example gas calculations are not calibrated measurements.
+[`rado_final`](../src/cpp_pubsub/src/rado_final.cpp) starts the `gps_controller_cin` node. It asks for a cone class, goal latitude and goal longitude before creating its subscriptions. An unanswered prompt can explain why the expected subscriptions are missing.
 
-## Launch profiles
+```mermaid
+flowchart LR
+    Goal["Navigate to GPS goal"] -->|Under 1 m| Search["Find cone"]
+    Search -->|Target detected| Align["Align"]
+    Align -->|Centered| Approach["Approach"]
+    Approach -->|At most 0.5 m| Drop["Drop object"]
+    Align -->|Target lost| Search
+    Approach -->|Target lost| Search
+```
 
-All are in [my_launch/launch](../src/my_launch/launch/).
+The GPS callback converts the fix to UTM coordinates and advances both navigation and the arm sequence. The heading input is an integer in degrees. The code converts it to radians. Verify the sensor's zero direction and sign.
 
-| File | Starts |
+The LiDAR callback splits the incoming range array into two halves. The stop condition uses the minimum measured range, so a nearby obstacle can satisfy it even when that return is unrelated to the cone. The diagram shows thresholds from the source. Stopping performance still needs measurement. Loss of GPS callbacks can also stall the arm sequence.
+
+## Cone detections
+
+The [OpenVINO node](../src/openvino_cone_detection/openvino_cone_detection/openvino_cone_detection_node.py) sends one group of four floats per detection in the order `[index, center_x_px, center_y_px, class_id]`. Indexing restarts at 1 for each frame. A single group of four zeros signals no detection.
+
+| Class ID | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Label | yellow | blue | orange | large_orange | red | green | others |
+
+For example, `[1, 314, 286, 3, 2, 501, 310, 2]` represents an orange cone and a blue cone. If both classes are allowed, RADO picks the orange cone because its center is closer to x = 320. The controller assumes a 640-pixel width. A change in camera geometry needs a corresponding alignment check. Menu option 9 accepts all seven classes.
+
+## Science telemetry
+
+The [science dashboard](../src/py_pubsub/py_pubsub/app.py) reads the first 11 elements of a message with at least 11 values.
+
+| Array positions | Fields in order |
 | --- | --- |
-| `joy2.launch.py` | Two joystick nodes, remapped to /joy1 and /joy2 |
-| `idmo_launch.launch.py` | Reset utilities, camera server, five micro-ROS agents |
-| `abex_launch.launch.py` | Reset utilities, camera, dashboard, GPS, five agents |
-| `rado_sensors.launch.py` | Reset utilities, LD19, GPS, five agents |
-| `rado_recon.launch.py` | Recon camera stream |
-| `rado_auto.launch.py` | Auto camera stream and cone detector |
+| 0 | MQ135 raw reading |
+| 1–3 | Temperature, humidity, pressure |
+| 4–7 | Soil moisture, soil temperature, conductivity, pH |
+| 8–10 | Nitrogen, phosphorus, potassium |
 
-Mission profiles do not start every controller. The ABEX dashboard still references the old workspace directory. Fixed startup delays, hardware paths and GPS-driven autonomous updates are tracked in the [backlog](BACKLOG.md).
+The callback updates the connection timestamp before checking the array length. A recent timestamp can therefore coexist with stale displayed values. Compare `/sensor_data_live` with the dashboard's `/api/raw` response. Confirm units with the firmware team and treat derived gas values as uncalibrated.
