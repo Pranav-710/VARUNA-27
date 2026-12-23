@@ -88,7 +88,7 @@ def generate_launch_description():
                     cmd=[
                         'ros2', 'run',
                         'micro_ros_agent', 'micro_ros_agent',
-                        'serial', '--dev', '/dev/esp32_1'
+                        'serial', '--dev', '/dev/esp1'
                     ],
                     name='micro_ros_agent_0',
                     #output='screen'
@@ -103,7 +103,7 @@ def generate_launch_description():
                     cmd=[
                         'ros2', 'run',
                         'micro_ros_agent', 'micro_ros_agent',
-                        'serial', '--dev', '/dev/esp32_2'
+                        'serial', '--dev', '/dev/esp2'
                     ],
                     name='micro_ros_agent_1',
                     #output='screen'
@@ -117,7 +117,7 @@ def generate_launch_description():
                     cmd=[
                         'ros2', 'run',
                         'micro_ros_agent', 'micro_ros_agent',
-                        'serial', '--dev', '/dev/esp32_3'
+                        'serial', '--dev', '/dev/esp3'
                     ],
                     name='micro_ros_agent_2',
                     #output='screen'
@@ -128,7 +128,7 @@ def generate_launch_description():
             period= 2.75,
             actions=[
                 ExecuteProcess(
-                    cmd=['ros2', 'run', 'micro_ros_agent', 'micro_ros_agent', 'serial', '--dev', '/dev/esp32_4'],
+                    cmd=['ros2', 'run', 'micro_ros_agent', 'micro_ros_agent', 'serial', '--dev', '/dev/esp4'],
                     name = 'micro_ros_agent_3'
                 )
             ]
@@ -137,7 +137,7 @@ def generate_launch_description():
             period= 3.00,
             actions=[
                 ExecuteProcess(
-                    cmd=['ros2', 'run', 'micro_ros_agent', 'micro_ros_agent', 'serial', '--dev', '/dev/esp32_5'],
+                    cmd=['ros2', 'run', 'micro_ros_agent', 'micro_ros_agent', 'serial', '--dev', '/dev/esp5'],
                     name = 'micro_ros_agent_4'
                 )
             ]

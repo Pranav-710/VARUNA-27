@@ -21,13 +21,13 @@ Confirm part numbers, revisions, datasheets, interfaces and power requirements b
 
 ## Device aliases
 
-| Legacy alias | Physical device and persistent identifier |
+| NUC device alias | Physical device and persistent identifier |
 | --- | --- |
-| /dev/esp32_1 | TBD |
-| /dev/esp32_2 | TBD |
-| /dev/esp32_3 | TBD |
-| /dev/esp32_4 | TBD |
-| /dev/esp32_5 | TBD |
+| /dev/esp1 | TBD |
+| /dev/esp2 | TBD |
+| /dev/esp3 | TBD |
+| /dev/esp4 | TBD |
+| /dev/esp5 | TBD |
 | /dev/gps | TBD |
 | Cameras / LiDAR | TBD |
 

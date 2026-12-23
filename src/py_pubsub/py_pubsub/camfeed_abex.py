@@ -11,18 +11,18 @@ app = Flask(__name__)
 
 # Camera configuration - Fixed paths for specific cameras
 CAMERA_PATHS = {
-    'lenovo': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.0-video-index0',  # USB Port 2
-    'logitech': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:3:1.0-video-index0',   # USB Port 3
-    'black': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:6:1.0-video-index0',     # USB Port 6
-    'logiblack': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:7.2:1.0-video-index0' 
+    'lenovo': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.0-video-index0',     # USB Port 2
+    'logi_1080p': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:3:1.0-video-index0',   # USB Port 3
+    'asus_black': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:6:1.0-video-index0',      # USB Port 6
+    'logi_720p': '/dev/v4l/by-path/pci-0000:00:14.0-usb-0:7.2:1.0-video-index0' # USB Port 7.2
 }
 
 # Camera task/purpose descriptions (optional)
 CAMERA_DESCRIPTIONS = {
-    'lenovo': 'Lenovo Camera',
-    'logitech': 'Logitech Camera',
-    'black': 'Black Camera',
-    'logiblack' : 'Logitech_C270'
+    'lenovo'    : 'Lenovo Camera',
+    'logi_1080p': 'Logitech 1080p Camera',
+    'asus_black': 'Asus Black Camera',
+    'logi_720p' : 'Logitech 720p Camera'
 }
 
 # Initialize cameras with stable paths
