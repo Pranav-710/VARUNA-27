@@ -60,4 +60,4 @@ flowchart LR
 
 **RADO Auto starts the camera server and cone detector.** The navigation controller runs separately. Read the [launch limitations](docs/LAUNCH.md#before-a-hardware-launch) before using a mission profile.
 
-The [NOIR-26 archive](archive/noir-26/README.md) preserves 14 earlier navigation experiments outside the active build. This workspace does not include board firmware, wiring drawings or PCB sources.
+The [NOIR-26 archive](archive/noir-26/README.md) preserves 14 earlier navigation experiments outside the active build. The [firmware inventory](firmware/README.md) contains historical candidate sketches for review. Final board assignments still need confirmation. Wiring drawings and PCB sources are not included.
