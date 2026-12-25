@@ -1,8 +1,10 @@
 # Launch profiles
 
-[Overview](../README.md) · [Setup](SETUP.md) · [Port map](HARDWARE.md) · [ROS topics](ARCHITECTURE.md)
+[Overview](../README.md) · [Setup](SETUP.md) · [Port map](HARDWARE.md) · [ROS topics](ARCHITECTURE.md) · [Mission guide](MISSIONS.md)
 
 The [launch package](../src/my_launch/setup.py) installs six profiles. Each starts a different set of processes. None starts the C++ drive or arm controllers.
+
+For the complete terminal-by-terminal sequences for IDMO, ABEx and both RADO stages, start with [Launching the tasks](../README.md#launching-the-tasks). The [mission guide](MISSIONS.md) explains what each profile supports, field readiness checks and the transition between manual and autonomous delivery.
 
 ## Choose a profile
 
@@ -21,7 +23,7 @@ The [launch package](../src/my_launch/setup.py) installs six profiles. Each star
 > Keep actuators isolated for bench checks. Confirm the stop mechanism and board identities before powered trials. A running micro-ROS agent alone does not establish that a board is ready.
 
 - **Reset scripts can toggle hardware and then fail.** The [registered commands](../src/py_pubsub/setup.py) expect `main()`, but the five modules open serial ports during import. Avoid importing them as a diagnostic. Launch timers proceed independently of reset success.
-- **ABEX uses a legacy dashboard path.** It invokes `orion_ws/src/py_pubsub/py_pubsub/app.py`. A VARUNA-only checkout will not normally have that path. The [dashboard code](../src/py_pubsub/py_pubsub/app.py) enables Flask debug mode on all interfaces at port 5002. Keep it isolated.
+- **ABEX uses a legacy dashboard path.** It invokes `orion_ws/src/py_pubsub/py_pubsub/app.py`. A VARUNA-only checkout will not normally have that path. See the [dashboard workaround](MISSIONS.md#abex-dashboard-workaround). The [dashboard code](../src/py_pubsub/py_pubsub/app.py) enables Flask debug mode on all interfaces at port 5002. Keep it isolated.
 - **Choose one camera server.** All four bind to port 5000 on all interfaces and open cameras during module import. Use a trusted, isolated network. Stop the previous server before switching views.
 - **Choose one controller.** `2ps4`, `ps4_abex` and `rado_final` share the drive and arm topics. Check for existing publishers before starting any controller.
 
