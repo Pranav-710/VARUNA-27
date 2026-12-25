@@ -1,8 +1,8 @@
 # IRC 2027 mission guide
 
-[Overview and commands](../README.md#launching-the-tasks) · [Setup](SETUP.md) · [Launch profiles](LAUNCH.md) · [Port map](HARDWARE.md) · [ROS interfaces](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+[Overview and commands](../README.md#launching-the-tasks) · [Competition rules and scoring](COMPETITION.md) · [Setup](SETUP.md) · [Launch profiles](LAUNCH.md) · [Port map](HARDWARE.md) · [ROS interfaces](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
-VARUNA-27 supports the three IRC field missions through four launch sequences: IDMO, ABEx, RADO reconnaissance and RADO autonomous delivery. This guide connects the competition objectives to the existing NUC software, identifies what still has to be implemented or validated, and provides space for the team to add test results as development progresses.
+VARUNA-27 supports the three IRC field missions through four launch sequences: IDMO, ABEx, RADO reconnaissance and RADO autonomous delivery. This guide connects the competition objectives to the existing NUC software, identifies what still has to be implemented or validated, and distinguishes implemented ROS interfaces from the remaining field requirements. This branch contains source descriptions and rulebook requirements, not experimental records or achieved mission results.
 
 **Reference:** [SPROS International Rover Challenge 2027 Rulebook](https://roverchallenge.org/wp-content/uploads/2026/10/IRC-2027-Rulebook.pdf), §§1.8, 2.2–2.3 and 3.0–3.5. The competition officials' latest rulebook, mission briefing and marking sheets take precedence. The task breakdown here is a team engineering guide, not an official scorecard. The software mapping is based on the source in this repository, not a hardware-certified run.
 
@@ -17,7 +17,7 @@ VARUNA-27 supports the three IRC field missions through four launch sequences: I
 
 ### Common mission readiness
 
-The [general field rules](https://roverchallenge.org/wp-content/uploads/2026/10/IRC-2027-Rulebook.pdf#page=16) describe 8 minutes of setup and a maximum 25-minute mission window, with early termination criteria at 7 and 15 minutes. Plan achievable early scoring actions and account for the 5-minute pack-up window. Field communication requires judge permission; use the approved local link and observe the power-down rules. An externally accessible kill switch is mandatory. Red-marked prohibited areas must be avoided.
+The [competition reference](COMPETITION.md) tabulates the point allocations, field timing, rover limits and operator restrictions. The [general field rules](https://roverchallenge.org/wp-content/uploads/2026/10/IRC-2027-Rulebook.pdf#page=16) describe 8 minutes of setup and a maximum 25-minute mission window, with early termination criteria at 7 and 15 minutes. Plan achievable early scoring actions and account for the 5-minute pack-up window. Field communication requires judge permission; use the approved local link and observe the power-down rules. An externally accessible kill switch is mandatory. Red-marked prohibited areas must be avoided.
 
 Before a mission, reproduce the following checks on a **test bench with motion disabled**. At the event, use the permitted setup window and follow the judge's instructions; this is not permission to test in the competition field.
 
@@ -46,6 +46,25 @@ Run the joystick echoes only when the joystick launch is active. With all motion
 
 Use the [IDMO launch sequence](../README.md#idmo--instrument-maintenance-and-deployment). It starts both gamepads, five ESP32 resets and agents, the IDMO camera server and finally manual control. IDMO does not start GPS, LD19, science telemetry or autonomous navigation.
 
+### Mission stages
+
+**Instrument maintenance (§3.4.1)**
+
+The objective is to manipulate the instrument itself. The rules allow an assortment of panel actions rather than a fixed list or fixed order. The rover must approach the panel, reach the particular control being addressed, operate it correctly and leave it in the required state. Cache transfer adds a manipulation sequence: collect the cache, transport it, open the specified drawer, place the cache inside and close the drawer.
+
+| Manipulation group | Required physical interaction | Software interface |
+| :--- | :--- | :--- |
+| Translational | Reach the target, grasp a handle, move a drawer or latch | Arm Twist through `2ps4` |
+| Rotational | Turn a knob, change a switch orientation or operate a latch | Arm Twist through `2ps4` |
+| Precise positioning | Press a button, manipulate the panel joystick or connect a plug | Manual arm positioning and camera feedback |
+| Payload transport | Carry a cache from pickup to panel | Manual drive and arm |
+
+These categories are a way to organise the software/control requirements, not additional official subtasks. The code does not implement a panel coordinate system, inverse kinematics, force feedback or joint-addressed task macros.
+
+**Instrument deployment (§3.4.2)**
+
+Deployment involves retrieving the assigned components, transferring them to the designated spots, orienting them as required and making the visible pattern/code available to the base station. Both the stipulated placement and correct code submission are necessary for this leg to be complete. Use the camera view to identify the code; the current system does not decode it automatically. The official briefing defines the actual pattern and placement.
+
 ### Task-to-software mapping
 
 | Field subtask | Current software support | Evidence / remaining work |
@@ -73,13 +92,35 @@ Use the [IDMO launch sequence](../README.md#idmo--instrument-maintenance-and-dep
 
 These are raw ROS field mappings, not verified joint assignments or actuator units. Multiple arm modifiers can set multiple fields. Verify actual button numbering, permitted combinations and stop behavior with the receiving firmware. The IDMO cameras expose `/` and `/video/<camera_name>`.
 
-**Team to add:** joint map, panel reach and tool tests, cache dimensions/load, placement photos, code-reading view and timed IDMO practice results.
+### IDMO completion checklist
+
+- Retrieve the assigned cache and place it in the correct drawer, leaving the drawer closed if instructed.
+- Achieve the requested state of each assigned panel control; do not assume that commanding an arm axis constitutes a completed panel action.
+- Position and orient deployment components per the briefing, then read and submit the required code from the video.
+- Stop or secure the mechanism between actions as appropriate. Actual arm joint assignments, end-effector capability and firmware limits must be confirmed before field use.
+
+The mission allocation is **250 points**; the supplied rulebook does not specify individual points for each maintenance action.
 
 ## ABEx — Astrobiology Expedition
 
 **Objective (§3.2):** Investigate sample sites for habitability and evidence of life. Carry out rover-based tests including a life-detection assay, collect and document samples (including rock capability), and leave a sealed uncontaminated cache for later recovery. A soil sample is taken at ≥10 cm depth and sample mass is ≥10 g. Submit the mission findings with supporting images within 30 minutes, maximum five pages excluding photographs, in digital and printed form.
 
 Use the [ABEx launch sequence](../README.md#abex--astrobiology-expedition). The [ABEx launch](../src/my_launch/launch/abex_launch.launch.py) requests the five serial bridges, GPS, video and science dashboard. A heading publisher and the science data publisher must be provided by the corresponding hardware. It does **not** launch the LD19.
+
+### Science workflow (§3.2)
+
+The mission has connected scientific and physical deliverables. A measurement has meaning only when it can be associated with the location, sampling method and conditions in which it was obtained.
+
+| Work package | Requirement from the rulebook | Relation to VARUNA |
+| :--- | :--- | :--- |
+| Science plan (before finals) | Submit a poster science plan about a month ahead of the event and present it by recorded video, using the official submission instructions. | The team's science methodology is independent of the ROS launch. |
+| Site selection and survey | Be capable of investigating multiple sites, including rock samples, and explain the site selection using relevant Martian biosphere context. | Cameras, GPS and heading provide situational information. |
+| Site context | Provide wide-angle site imagery, direction, scale, position, elevation and accuracy; provide the focused scaled close-up as well. | The Lenovo crop and overlay assist capture but do not supply a site scale, camera calibration or image archive. |
+| Environmental analysis | Characterise the soil and atmosphere, including subsurface temperature, moisture/humidity, pH and atmospheric pressure; select the additional tests that fit the field time. | Live science array and dashboard; these do not validate the sampling method or measurement accuracy. |
+| Life detection | Carry at least one chosen assay or instrument for detecting life and perform the relevant analysis on the rover. | No dedicated assay publisher, acquisition sequence or interpretation logic is present in the active NUC source. |
+| Sampling and cache | Obtain the required mass/depth without contamination, seal the cache and deposit it for later RADO retrieval. | Teleoperation publishes drive, arm and stepper commands; there is no sample-depth or mass feedback in the current NUC interfaces. |
+
+The mission allocation is **300 points**, with the advancement distinction explained in [competition scoring](COMPETITION.md#scoring-and-rounds).
 
 ### Task-to-software mapping
 
@@ -131,13 +172,37 @@ ros2 topic hz /sensor_data_live
 
 The science message needs at least eleven values in this order: MQ135 raw, temperature, humidity, pressure, soil moisture, soil temperature, soil conductivity, soil pH, nitrogen, phosphorus and potassium. Compare against `/api/raw`. Placeholder gas conversions are not measured gas concentrations; the connection timestamp can update even for a short array. Verify units and calibration before interpreting or reporting readings. Ensure GPS status, covariance and heading are valid rather than just visible.
 
-**Site record:** site ID · time · coordinates/covariance · heading/elevation · panorama and close-up filenames · sample ID/depth/mass · raw sensor data and units · assay/control results · scientific interpretation · cache location.
+### ABEx report requirements
 
-**Team to add:** assay method and controls, specimen and cache design, science calibration, report template and verified example dataset.
+The report is a distinct post-mission deliverable. Prepare its structure ahead of the mission so the actual observations can be added within the time limit. A logical report organisation is:
+
+| Section | Information to collect during the mission |
+| :--- | :--- |
+| Site selection | Site identifier, context images, position/accuracy, stratigraphy and the reason for selecting that site |
+| Sampling | Sample identifier, collection method, depth/mass, contamination controls and sealed cache location |
+| Instrumentation | Onboard methods, units, control procedure and the distinction between a raw reading and a derived value |
+| Findings | Actual observations, relevant images, scientific interpretation, confidence/limitations and relationship to habitability |
+| Submission | Digital and printed report, no more than five pages excluding photographs, within 30 minutes of finishing |
+
+The rulebook permits report submission even if a field component was unsuccessful. It does not require a separate oral presentation of this mission report. No readings, assay outcomes, sample masses, field images or experimental records are published here. The report is completed by the team from genuine observations.
 
 ## RADO — Reconnaissance and Autonomous Delivery Operation
 
 **Objective (§3.3):** Locate objects across terrain within 500 m of base, register their positions and deliver them to designated targets. Reconnaissance has 10 minutes and delivery has 15 minutes; spare reconnaissance time does not carry over. Autonomous delivery is needed for full delivery credit, while declared manual delivery earns half the relevant delivery points. Pickup can be manual.
+
+### Payloads and destination requirements
+
+Section 3.3 describes graspable tools, supply containers, rocks and other objects. An object can have a mass up to 5 kg, a grasping diameter up to 7 cm and bounding dimensions up to 40 × 40 × 40 cm. The actual object images and marker information are supplied by the organisers. The terrain may include sand, loose rocks, slopes, drops and mandatory passages. Routes and delivery order are flexible only where the official mission instructions permit.
+
+| Phase | What the team must establish |
+| :--- | :--- |
+| Reconnaissance | Object identity, photographic evidence and geographic location; optional single-object storage |
+| Collection | Correct object and secure possession using the permitted pickup method |
+| Destination assignment | Issued coordinates, marker colour or both, including any compulsory route constraints |
+| Delivery | Correct release location and proximity to the designated target |
+| End of operation | Any required stored object returned to the base station, as instructed |
+
+The mission allocation is **250 points**. Scoring depends on locating and handling the correct objects and final placement relative to the assigned destination. No object locations, colours or individual scoring weights are assumed here.
 
 ### Reconnaissance
 
@@ -150,11 +215,7 @@ Use the [Recon launch sequence](../README.md#rado--reconnaissance). The [sensor 
 | Optional collection of one object | Manual arm / drive | Store at most one object in the rover cache, not in the gripper, and do not deliver during this stage. Validate secure storage. |
 | Prepare for delivery | Operator's object/location record | Verify target marker, assigned coordinates, constraints and delivery mode. No scouting before the mission. |
 
-Sample recon log:
-
-| Object ID / description | Photo | Measured latitude / longitude | Position uncertainty | Destination / marker | Stored? |
-| --- | --- | --- | --- | --- | --- |
-| Pending | — | — | — | — | — |
+Keep the actual object record separate from the source repository until it is reviewed. It should connect the object's identifier and photograph to measured coordinates, position uncertainty, destination/marker and whether it was stored. A GPS reading at the rover's position is not necessarily the object's location.
 
 Check the actual scan and GPS before using them:
 
@@ -221,30 +282,31 @@ ros2 topic echo /cone_coordinates --once
 
 Check producer and subscriber type/QoS, real update rates and the correct cone in view. Four zeros in the cone array means no accepted detection. The controller does not enforce freshness or validity for GPS, heading and LiDAR; initial cached values can be misleading, and LiDAR geometry is assumed rather than checked. Do not engage powered autonomous field trials until sensor failure handling, independent receiver timeouts, collision avoidance and arm stops are tested. Set up all monitoring before entering autonomous mode.
 
-**Team to add:** target IDs and drop positions, detector evaluation, scan calibration, waypoint and drop test results, verified safe handoff and a compliant multi-object delivery plan.
+### Delivery data flow
+
+| Input | Producer | Controller use | Connection to mission requirement |
+| :--- | :--- | :--- | :--- |
+| Destination | Operator input before autonomy | Convert the entered latitude/longitude to UTM | Reach the assigned general location |
+| `/fix` | NMEA GPS | Convert current position, advance navigation and arm sequence | Report rover position and progress |
+| `/imu_data` | External heading publisher | Convert integer heading from degrees to radians | Compare rover direction with goal bearing |
+| `/ldlidar_node/scan` | External LD19 driver | Split ranges in half and calculate nearest distance | Avoid obstacles and estimate approach stop condition |
+| `/cone_coordinates` | OpenVINO node | Select accepted class and pixel location | Identify and centre an allowed destination marker |
+| `/cmd_vel1` / `/cmd_vel2` | `rado_final` | Publish drive / arm commands through ROS | Move, stop and execute the timed release |
+
+The source implements a single-goal GPS-to-cone approach. It does not autonomously identify mission payloads, pick them up, sequence several destinations, enforce prohibited-zone geometry or verify placement. Treat those as integration requirements, not completed features.
 
 ## PIMA, BPP and exhibition
 
-These assessments have no dedicated controller or launch file in the current repository. Refer to §3.5 and the separate organiser instructions for submission and presentation details.
+These assessments have no dedicated controller or launch file in the current repository. Their respective allocations are PIMA **100 points**, BPP **50 points**, and exhibition **50 points**. Refer to §3.5 and the separate organiser instructions for submission and presentation details.
 
 | Assessment | Suggested project evidence to prepare |
 | --- | --- |
 | PIMA — project implementation and management | System architecture, design decisions, responsibilities, schedule, manufacturing and integration history, verification matrix and lessons learned. |
 | BPP — business and partnership plan | Rover-specific use case, value proposition, budget, stakeholder research and documented industry/academic partnerships. |
-| Rover exhibition | Approved rover photographs, subsystem explanations, safe demonstrations and team banners. The exhibition is mandatory and worth 50 points in the referenced rulebook. |
+| Rover exhibition | Approved rover photographs, subsystem explanations, safe demonstrations and team banners. The exhibition is mandatory. The rubric splits its 50 points into 30 for banners/showcase and 20 assessed by the audience, academia or judges. The rulebook encourages up to two 3 ft × 6 ft standees. |
 
 The 2027 rulebook also permits an optional Buddy Micro Rover (§2.2). No dedicated Buddy Micro Rover package or launch profile appears in the current active workspace. Add it only once its actual design and role are confirmed.
 
-## Mission validation record
+## Documentation and verification
 
-Use the following table for bench and field-practice results. Keep unchecked items open until supported by evidence. Reproduce tests in a permitted location and use the [development roadmap](ROADMAP.md) to track code fixes. Do not commit private competition submissions, credentials or judge-only material to this public repository.
-
-| Mission / subtask | Commit & hardware revision | Expected observation | Actual result / evidence | Status |
-| --- | --- | --- | --- | --- |
-| IDMO — drive, arm and panel mock-up | Pending | Repeatable controlled manipulation and video legibility | — | Not verified |
-| ABEx — telemetry, sample and assay | Pending | Calibrated live measurements and complete site/sample record | — | Not verified |
-| RADO — recon record | Pending | Object photos linked to measured coordinates | — | Not verified |
-| RADO — manual-to-auto handoff | Pending | No overlapping publishers; safe switching and monitoring only | — | Not verified |
-| RADO — approach and placement | Pending | Correct target, collision-free approach, verified object release and stopped rover | — | Not verified |
-
-For each run record the date, operator, independent stop check, timing, failure reproduction steps and corrective action. Add task descriptions, photographs and results as the project develops.
+This guide records the published rules and the observable software interfaces. No experimental measurements or test reports belong on `main` before team review. Keep development evidence, provisional configurations and unreviewed firmware on separate branches. Use the [development roadmap](ROADMAP.md) for outstanding requirements, and obtain approval before moving reviewed information into the public main branch. Do not commit private competition submissions or credentials.

@@ -34,4 +34,4 @@ The NUC source now uses the same five ESP aliases across ABEX, IDMO, RADO sensor
 
 ## Record a bench result
 
-Include the commit from `git rev-parse --short HEAD`, hardware and firmware revisions, launch command, expected result, observation and remaining limitation. Keep a failed check open with enough detail for another teammate to reproduce it.
+Record the commit from `git rev-parse --short HEAD`, hardware and firmware revisions, launch command, expected result, observation and remaining limitation on a separate review branch. Keep experimental outputs, provisional results and unreviewed implementations off `main` until the team has approved them. Keep a failed check open with enough detail for another teammate to reproduce it.

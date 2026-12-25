@@ -17,6 +17,60 @@ For the complete terminal-by-terminal sequences for IDMO, ABEx and both RADO sta
 | [`rado_recon.launch.py`](../src/my_launch/launch/rado_recon.launch.py) | Recon camera server with GPS display | Provide `/fix` separately |
 | [`rado_auto.launch.py`](../src/my_launch/launch/rado_auto.launch.py) | Auto camera server followed by the OpenVINO detector | USB port 3 belongs to the detector. Provide `/fix` separately. |
 
+## What the mission launch actually starts
+
+The three board bring-up profiles share the same five serial aliases, but have different sensor and camera requirements. This inventory is based on the launch descriptions and the camera server modules. A requested process can still fail to start.
+
+| Component | IDMO | ABEx | RADO Recon | RADO Auto |
+| :--- | :--- | :--- | :--- | :--- |
+| Joy devices 0 and 1 | Separate Joy launch | Separate Joy launch | Separate Joy launch | Stopped during autonomy |
+| Five ESP resets and agents | IDMO launch | ABEx launch | RADO sensor launch | Retain RADO sensor launch |
+| NMEA GPS | — | ABEx launch | RADO sensor launch | Retain RADO sensor launch |
+| LD19 | — | — | RADO sensor launch | Retain RADO sensor launch |
+| Camera server | `camfeed_idmo` | `camfeed_abex` | `camfeed_recon` | `camfeed_auto` |
+| Camera USB paths | 2, 3, 6, 7.2 | 2, 3, 6, 7.2 | 2, 3, 6, 7.2 | 2, 6, 7.2 |
+| Cone detector | — | — | — | USB port 3 via OpenVINO launch |
+| Science dashboard | — | Requested by ABEx launch | — | — |
+| Motion controller | `2ps4` | `ps4_abex` | `2ps4` | `rado_final` |
+
+The dash means the selected profile makes no request to start that component. The [port map](HARDWARE.md) identifies USB paths and alias names. The heading source and science publishers require their hardware-side implementation.
+
+### Configured process schedule
+
+These are the **TimerAction delays in the checked-in launch files**, in seconds from starting the respective launch description. They are not measured boot times, success acknowledgements or experimental performance data. Reset completion, serial agent connectivity, camera readiness and valid sensor samples are separate conditions.
+
+| Requested process | IDMO | ABEx | RADO sensors |
+| :--- | ---: | ---: | ---: |
+| reset `/dev/esp1` | 0 | 0 | 0 |
+| reset `/dev/esp2` | 1 | 0.5 | 0.5 |
+| reset `/dev/esp3` | 1.5 | 1 | 0.75 |
+| reset `/dev/esp4` | 1.75 | 1.5 | 1 |
+| reset `/dev/esp5` | 2 | 2 | 1.25 |
+| Camera server | 0.5 | 2.75 | — |
+| Science dashboard | — | 2.5 | — |
+| LD19 | — | — | 1.5 |
+| GPS | — | 3.5 | 1.75 |
+| Agent `/dev/esp1` | 2.25 | 3 | 2 |
+| Agent `/dev/esp2` | 2.5 | 4 | 2.25 |
+| Agent `/dev/esp3` | 2.75 | 4.25 | 2.5 |
+| Agent `/dev/esp4` | 3 | 4.5 | 2.75 |
+| Agent `/dev/esp5` | 3.25 | 4.75 | 3 |
+
+The Recon wrapper starts its camera server immediately. The Auto wrapper requests its camera server immediately and includes the detector after a configured one-second delay. That delay is not a camera-release or model-readiness check.
+
+### Base-station views
+
+The current servers bind to all interfaces on the NUC. Access them only over the approved isolated team link. Use the NUC address in the browser instead of the loopback address when off the NUC.
+
+| Service | NUC address | Available interface |
+| :--- | :--- | :--- |
+| Active IDMO / ABEx / Recon / Auto camera server | `http://127.0.0.1:5000/` | Live page and `/video/<camera_name>` |
+| ABEx camera telemetry | Port 5000 | `/gps_data`, `/imu_data`, overlay toggle via `POST /toggle_overlay` |
+| Recon / Auto camera telemetry | Port 5000 | `/gps_data` |
+| ABEx science dashboard | `http://127.0.0.1:5002/` | `/api/raw`, `/api/data`, `/api/status` and sensor-specific JSON endpoints |
+
+The IDMO profile does not expose the GPS sidebar or science API. Auto does not show the camera reserved by the detector. The science dashboard reports the latest values; it is not a recording service. Never start two camera servers on port 5000 at once.
+
 ## Before a hardware launch
 
 > [!WARNING]
@@ -89,4 +143,4 @@ ros2 topic info /fix --verbose
 ros2 topic info /ldlidar_node/scan --verbose
 ```
 
-A topic can be absent until a matching node starts. If you see `/scan` instead of `/ldlidar_node/scan`, check the [LD19 integration notes](HARDWARE.md#ld19-lidar). Compare endpoint types and QoS as well as names. Record unexpected publishers before any powered test.
+A topic can be absent until a matching node starts. If you see `/scan` instead of `/ldlidar_node/scan`, check the [LD19 integration notes](HARDWARE.md#ld19-lidar). Compare endpoint types and QoS as well as names. Resolve unexpected publishers before any powered operation. Retain any unreviewed diagnostic results on a separate review branch, not on `main`.

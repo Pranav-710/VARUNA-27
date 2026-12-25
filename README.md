@@ -4,7 +4,7 @@
 
 [![Source checks on main](https://github.com/Pranav-710/VARUNA-27/actions/workflows/source-check.yml/badge.svg?branch=main)](https://github.com/Pranav-710/VARUNA-27/actions/workflows/source-check.yml)
 
-[Setup](docs/SETUP.md) · [Launch profiles](docs/LAUNCH.md) · [Mission guide](docs/MISSIONS.md) · [Hardware](docs/HARDWARE.md) · [ROS interfaces](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Setup](docs/SETUP.md) · [Launch profiles](docs/LAUNCH.md) · [Missions](docs/MISSIONS.md) · [Competition rules](docs/COMPETITION.md) · [Hardware](docs/HARDWARE.md) · [ROS interfaces](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
 VARUNA-27 is the ROS 2 workspace for the IRC 2027 rover. The Intel NUC processes two gamepads, streams video to the operator and combines GPS, heading, LiDAR and cone detections for autonomous navigation. The five-board profiles use one micro-ROS agent per ESP32 over USB serial.
 
@@ -39,7 +39,17 @@ flowchart LR
 > [!WARNING]
 > Run only one motion controller at a time. Both teleoperation programs and `rado_final` publish to the same drive and arm topics. Keep actuators isolated during initial checks.
 
-## Choose a task
+## IRC 2027 missions
+
+| Mission | Finals allocation | Control |
+| :--- | ---: | :--- |
+| [IDMO](#idmo--instrument-maintenance-and-deployment) | 250 pts | Manual drive and arm |
+| [ABEx](#abex--astrobiology-expedition) | 300 pts | Manual drive and science |
+| [RADO](#rado--reconnaissance) | 250 pts | Reconnaissance + delivery |
+
+The three mission allocations total 800 of the 1,000 finals points. PIMA, BPP and the exhibition account for the remaining 200. See [competition rules and scoring](docs/COMPETITION.md) and the [mission guide](docs/MISSIONS.md) for the individual tasks.
+
+## Workspace reference
 
 | Task | Where to start |
 | --- | --- |
@@ -47,54 +57,73 @@ flowchart LR
 | Identify an ESP32, GPS receiver or camera | [NUC port map](docs/HARDWARE.md) |
 | Start a camera feed or inspect the cone detector | [Camera and perception profiles](docs/LAUNCH.md#cameras-and-cone-detection) |
 | Trace a missing heading, scan or science reading | [ROS topic reference](docs/ARCHITECTURE.md#topic-reference) |
-| Pick the next bench test | [Development roadmap](docs/ROADMAP.md) |
+| Review outstanding integration work | [Development roadmap](docs/ROADMAP.md) |
 
 ## Launching the tasks
 
-After building the workspace, run the commands in **separate sourced terminals**, one command per terminal, in the order shown. In every terminal, source the ROS 2 Jazzy underlay, any required external driver overlays and the VARUNA install space as described in [Setup](docs/SETUP.md#build-and-verify). Keep actuator power isolated while checking the graph. The final controller command in each sequence can cause motion, so start it only after the hardware and stop checks pass.
+Use this terminal plan on the NUC after completing [workspace setup](docs/SETUP.md#build-and-verify). Open one terminal per row. Source ROS 2 Jazzy, the required external drivers and the VARUNA overlay in **each** terminal. Start the processes from top to bottom and leave them running. The names below are terminal labels, not ROS node names.
+
+> [!IMPORTANT]
+> Start the motion controller last, after checking the board connections, input data, stop mechanism and publisher ownership with motion isolated. Only one controller may publish drive and arm commands.
 
 ### IDMO — instrument maintenance and deployment
 
-```bash
-ros2 launch my_launch joy2.launch.py
-ros2 launch my_launch idmo_launch.launch.py
-ros2 run cpp_pubsub 2ps4
-```
+**Mode:** Manual · **Interface:** Video on port 5000
 
-Manual drive and arm control for panel operation, cache placement and reading deployment codes over the four-camera feed at port 5000. [IDMO task breakdown](docs/MISSIONS.md#idmo--instrument-deployment-and-maintenance-operation).
+| Console | Command | Function |
+| :--- | :--- | :--- |
+| `T1` Input | `ros2 launch my_launch joy2.launch.py` | Read both gamepads |
+| `T2` Rover | `ros2 launch my_launch idmo_launch.launch.py` | Reset boards, connect agents, stream cameras |
+| `T3` Control | `ros2 run cpp_pubsub 2ps4` | Drive and manipulate |
+
+Expected interfaces: `/joy1`, `/joy2`, `/cmd_vel1`, `/cmd_vel2`. The camera view supports panel operation, cache placement and manual reading of the deployment code.
+
+[IDMO objectives and controls](docs/MISSIONS.md#idmo--instrument-deployment-and-maintenance-operation)
 
 ### ABEx — astrobiology expedition
 
-```bash
-ros2 launch my_launch joy2.launch.py
-ros2 launch my_launch abex_launch.launch.py
-ros2 run cpp_pubsub ps4_abex
-```
+**Mode:** Manual · **Interfaces:** Video on port 5000, science on port 5002
 
-Manual drive, arm, stepper and LED control. Use port 5000 for video and GPS/heading and port 5002 for science telemetry. The ABEX launch still uses an old `orion_ws` dashboard path. If that process fails, use the [dashboard workaround](docs/MISSIONS.md#abex-dashboard-workaround) before enabling motion. [ABEx task breakdown](docs/MISSIONS.md#abex--astrobiology-expedition).
+| Console | Command | Function |
+| :--- | :--- | :--- |
+| `T1` Input | `ros2 launch my_launch joy2.launch.py` | Read both gamepads |
+| `T2` Science | `ros2 launch my_launch abex_launch.launch.py` | Connect agents, GPS, cameras and science dashboard |
+| `T3` Control | `ros2 run cpp_pubsub ps4_abex` | Drive, arm, stepper and LED |
+
+In addition to the manual control interfaces, check `/stepper_cmd`, `/fix`, `/imu_data` and `/sensor_data_live`. The current launch still refers to a legacy dashboard path; follow the [dashboard workaround](docs/MISSIONS.md#abex-dashboard-workaround) if necessary.
+
+[ABEx science workflow and controls](docs/MISSIONS.md#abex--astrobiology-expedition)
 
 ### RADO — reconnaissance
 
-```bash
-ros2 launch my_launch joy2.launch.py
-ros2 launch my_launch rado_sensors.launch.py
-ros2 launch my_launch rado_recon.launch.py
-ros2 run cpp_pubsub 2ps4
-```
+**Mode:** Manual · **Interface:** Four-camera view with GPS on port 5000
 
-Manual survey and object handling with the four-camera view, GPS, heading source and LD19 stack. Save object photos and coordinates separately. [Reconnaissance task breakdown](docs/MISSIONS.md#reconnaissance).
+| Console | Command | Function |
+| :--- | :--- | :--- |
+| `T1` Input | `ros2 launch my_launch joy2.launch.py` | Read both gamepads |
+| `T2` Sensors | `ros2 launch my_launch rado_sensors.launch.py` | Connect agents, GPS and LD19 |
+| `T3` View | `ros2 launch my_launch rado_recon.launch.py` | Stream cameras and GPS |
+| `T4` Control | `ros2 run cpp_pubsub 2ps4` | Survey, drive and manipulate |
+
+Record object photographs and locations separately during reconnaissance. Use the same stack for manual delivery if that mode has been declared.
+
+[Reconnaissance and object handling](docs/MISSIONS.md#reconnaissance)
 
 ### RADO — autonomous delivery
 
-```bash
-ros2 launch my_launch rado_sensors.launch.py
-ros2 launch my_launch rado_auto.launch.py
-ros2 run cpp_pubsub rado_final
-```
+**Mode:** Autonomous · **Interface:** Three-camera view on port 5000 and cone detection
 
-If coming from Recon, **keep the already-running sensors launch**, stop the manual controller and gamepad launch, and stop the Recon camera server before launching Auto. Auto starts the three-camera server and cone detector only. The separate navigation executable prompts for a cone class, latitude and longitude, then begins navigation on sensor callbacks. Use the [handoff and readiness checks](docs/MISSIONS.md#autonomous-delivery) before running it. Confirm the judge-approved transition before autonomous operation; do not send commands during that mode. This is a development sequence, not proof of competition-ready autonomy.
+| Console | Command | Function |
+| :--- | :--- | :--- |
+| `T1` Sensors | `ros2 launch my_launch rado_sensors.launch.py` | Connect agents, GPS and LD19 |
+| `T2` Perception | `ros2 launch my_launch rado_auto.launch.py` | Stream cameras and run OpenVINO |
+| `T3` Navigation | `ros2 run cpp_pubsub rado_final` | Navigate to one GPS goal, align and drop |
 
-RADO manual delivery, if declared to the judges, uses the Recon teleoperation stack, not a second controller. PIMA, BPP and the exhibition are assessment activities without dedicated launch files. The [mission guide](docs/MISSIONS.md) maps all these tasks to the current code and the IRC 2027 rulebook.
+For a transition from Recon, retain the already-running sensors console. Stop teleoperation, gamepads and the Recon camera server before starting the Auto view; do not reset the boards or start duplicate agents. The interactive navigation controller begins processing sensor callbacks after a cone class, latitude and longitude are entered. Follow the [handoff procedure](docs/MISSIONS.md#autonomous-delivery) and confirm the judge-approved start. No commands may be transmitted during autonomous delivery. Hardware readiness still requires team verification.
+
+[Autonomous controller and delivery logic](docs/MISSIONS.md#controller-sequence)
+
+PIMA, BPP and the exhibition do not use dedicated ROS launch files. See [off-field assessments](docs/MISSIONS.md#pima-bpp-and-exhibition).
 
 ## Packages
 
@@ -107,4 +136,6 @@ RADO manual delivery, if declared to the judges, uses the Recon teleoperation st
 
 **RADO Auto starts the camera server and cone detector.** The navigation controller runs separately. Read the [launch limitations](docs/LAUNCH.md#before-a-hardware-launch) before using a mission profile.
 
-The [NOIR-26 archive](archive/noir-26/README.md) preserves 14 earlier navigation experiments outside the active build. This workspace does not include board firmware, wiring drawings or PCB sources.
+## Repository scope
+
+`main` contains the active NUC workspace and source-backed documentation. Navigation prototypes, unreviewed firmware and experimental results are kept out of this branch. The workspace does not include board firmware, wiring drawings or PCB sources.
