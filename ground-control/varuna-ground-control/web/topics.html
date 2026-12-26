@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VARUNA-27 · ROS Topic Monitor</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/topics.css"><script src="/live-feed.js" defer></script><script src="/topics.js" defer></script></head>
+<body class="monitor-body">
+<header class="monitor-header">
+  <a href="/" class="monitor-brand"><div class="brand-mark">V<span class="brand-slash"></span></div><div><strong>VARUNA<span>27</span></strong><small>ROS TOPIC MONITOR</small></div></a>
+  <div class="monitor-header-actions"><span class="session-badge" id="monitor-session">CONNECTING</span><span class="mono" id="monitor-clock"></span><a class="btn" href="/" id="back-link">← Ground control</a></div>
+</header>
+<main class="monitor-content">
+  <div class="page-heading"><div><div class="eyebrow">ROS 2 / LIVE DATA</div><h1>Topic monitor</h1><p class="hint">Discover publishers, subscribers and nodes. Compare your selected ROS topics in a compact, live multi-column view.</p></div><div class="page-actions"><button class="btn" id="pause">Ⅱ Pause display</button><button class="btn" id="download">↓ Save snapshot</button></div></div>
+  <div id="monitor-notice" class="monitor-notice" role="status">Waiting for the base station…</div>
+  <div class="monitor-metrics"><article class="panel metric-card"><span class="label">DISCOVERED TOPICS</span><div class="metric-value" id="topic-count">—</div><small>ROS graph</small></article><article class="panel metric-card"><span class="label">ACTIVE NODES</span><div class="metric-value" id="node-count">—</div><small>Discovered names</small></article><article class="panel metric-card"><span class="label">WATCHED TOPICS</span><div class="metric-value" id="watch-count">0 / —</div><small>Read-only subscriptions</small></article><article class="panel metric-card"><span class="label">PUBLISHERS</span><div class="metric-value" id="publisher-count">—</div><small>Graph endpoint count</small></article></div>
+  <div class="monitor-layout">
+    <aside class="monitor-sidebar">
+      <section class="panel"><div class="panel-header"><h2>Topic registry</h2><span class="status-chip" id="registry-count">—</span></div><div class="filter-box"><input id="filter" type="search" placeholder="Search topic or message type" aria-label="Search topic or message type"><button class="btn compact watch-shown" id="watch-shown" title="Add the topics matching your filters">+ Watch shown topics</button><label class="checkbox-line"><input id="published-only" type="checkbox"> Publishers only</label></div><div class="monitor-table-header"><span>TOPIC / TYPE</span><span>PUB</span><span>SUB</span></div><div id="registry" class="monitor-registry"></div></section>
+      <section class="panel gap-top"><div class="panel-header"><h2>Nodes</h2><span class="status-chip" id="nodes-total">—</span></div><div class="filter-box"><input type="search" id="node-filter" placeholder="Search nodes" aria-label="Search nodes"></div><div id="nodes" class="node-list"></div></section>
+    </aside>
+    <div class="monitor-main"><div class="watch-heading"><div><h2>Message inspector</h2><p class="hint"><span id="watch-limit">Read-only subscriptions</span> · live message previews</p></div><div class="monitor-controls"><span class="live-indicator" id="monitor-feed">Connecting…</span><button class="btn compact" id="density">Compact cards</button><button class="btn compact" id="focus-mode">Focus mode</button><button class="btn compact" id="clear">Clear watches</button></div></div><div id="watched" class="watch-grid"></div><section class="panel monitor-help"><span class="help-icon">⌁</span><div><strong>Read-only inspector</strong><p>Uses best-effort QoS, requesting retained samples when all discovered publishers support them. Large arrays, images and point clouds are truncated; preview frequency and size are bounded as you add topics to protect the control link. The monitor does not publish messages or command hardware.</p></div></section></div>
+  </div>
+</main>
+<footer class="monitor-footer">VARUNA-27 Ground Control · Watch selection shared within the current server session · Display pause does not unsubscribe</footer>
+</body></html>

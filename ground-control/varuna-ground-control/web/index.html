@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VARUNA-27 · Ground Control</title><link rel="stylesheet" href="/style.css"><script src="/live-feed.js" defer></script><script src="/app.js" defer></script></head>
+<body>
+<div class="app">
+<aside class="rail">
+  <div class="brand"><div class="brand-mark"><span>V</span><span class="brand-slash"></span></div><div><strong>VARUNA<span>27</span></strong><small>GROUND CONTROL</small></div></div>
+  <div class="rail-heading">COMMAND</div>
+  <nav id="nav">
+    <button class="nav-item active" data-view="ops"><span class="nav-icon">⌘</span>Operations</button>
+    <button class="nav-item" data-view="mission"><span class="nav-icon">⌖</span>Mission planner</button>
+    <button class="nav-item" data-view="launches"><span class="nav-icon">▷</span>Launch files</button>
+    <button class="nav-item" data-view="vision"><span class="nav-icon">▣</span>Vision</button>
+    <button class="nav-item" data-view="science"><span class="nav-icon">◇</span>Science</button>
+    <div class="rail-heading in-nav">SYSTEM</div>
+    <button class="nav-item" data-view="hardware"><span class="nav-icon">▤</span>Hardware</button>
+    <button class="nav-item" data-view="graph"><span class="nav-icon">⌁</span>ROS graph</button>
+    <a class="nav-item topic-link" href="/topics" target="_blank" rel="noopener"><span class="nav-icon">◉</span>Topic monitor <span class="ext">↗</span></a>
+    <button class="nav-item" data-view="console"><span class="nav-icon terminal-icon">›_</span>Diagnostics & logs</button>
+  </nav>
+  <div class="rail-bottom">
+    <div class="rail-heading">CONNECTION</div>
+    <button class="device-link" id="rail-connect"><span class="signal-dot demo" id="rail-dot"></span><span><strong id="rail-status">Training session</strong><small id="rail-target">rover@192.168.1.25</small></span><span class="chevron">›</span></button>
+    <div class="repo-line">IRC 2027 <span>·</span> VARUNA-27<br><a id="repo-link" href="https://github.com/Pranav-710/VARUNA-27" target="_blank" rel="noopener">Source <code id="revision">e4da386</code> ↗</a></div>
+  </div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+  <div class="top-left"><button class="mobile-brand" data-view="ops">V27</button><span class="top-kicker">BASE STATION</span><span class="top-divider"></span><span id="top-view">Operations</span></div>
+  <div class="top-right"><span class="session-badge" id="session-badge"><span class="signal-dot demo"></span>SIMULATION</span><button class="quick-button" id="quick-open" title="Find a panel (Ctrl or Cmd + K)" aria-label="Open quick navigation"><span>⌕</span> <span class="quick-label">Find panel</span><kbd>Ctrl K</kbd></button><span class="clock" id="clock">00:00:00</span><button id="settings-btn" class="icon-btn" aria-label="Rover connection settings" title="Connection settings">⚙</button><button class="halt-btn" id="halt-btn"><span class="stop-square"></span> STOP CONTROLLERS</button></div>
+</header>
+<div class="content">
+  <div id="alert" class="alert" role="status" hidden></div><div id="action-status" class="action-status" role="status" hidden><i></i><span id="action-status-text">Working…</span></div>
+  <div class="mode-strip" id="mode-strip"><span class="mode-light"></span><strong id="mode-title">TRAINING MODE</strong><span id="mode-detail">Simulated readings. No commands are sent to the rover.</span><button id="connect-btn">Connect to NUC <span>↗</span></button></div>
+  <section id="ops" class="view active">
+    <section class="studio-hero aurora-hero"><div class="page-heading"><div><div class="eyebrow">MISSION CONTROL</div><h1>Rover operations</h1></div><div class="heading-side"><span class="label">NUC UPTIME</span><strong id="uptime" class="mono">—</strong><span class="live-indicator" id="transport-label">Connecting…</span></div></div><div class="studio-art"><svg viewBox="0 0 520 260" role="img" aria-label="Concept illustration of a six-wheel rover, not a verified CAD model"><defs><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#e4e6ed"/><stop offset="1" stop-color="#686c80"/></linearGradient><linearGradient id="deck" x2=".3" y2="1"><stop stop-color="#f4f5ff"/><stop offset="1" stop-color="#9195b2"/></linearGradient></defs><ellipse cx="265" cy="220" rx="210" ry="19" fill="#08090e" opacity=".5"/><g transform="translate(120 150)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><g transform="translate(235 120)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><g transform="translate(350 90)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><g transform="translate(180 205)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><g transform="translate(295 175)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><g transform="translate(410 145)"><ellipse rx="31" ry="40" fill="#101115" stroke="#555761" stroke-width="5"/><ellipse rx="18" ry="25" fill="url(#metal)"/><ellipse rx="7" ry="10" fill="#30323c"/></g><path d="M94 110L327 48 435 105 202 170Z" fill="url(#deck)" stroke="#d6d9eb"/><path d="M94 110L202 170V193L94 133Z" fill="#64687e"/><path d="M202 170L435 105V128L202 193Z" fill="#3f4256"/><path d="M190 105L280 81 330 108 240 133Z" fill="#343747"/><path d="M270 92V40L284 36V88" fill="url(#metal)"/><rect x="255" y="26" width="48" height="20" rx="5" fill="#aeb3c7"/><rect x="260" y="30" width="14" height="12" rx="4" fill="#252a3d"/><path d="M205 121L180 68 225 37 245 43 204 77 229 113" fill="none" stroke="#bfc3d6" stroke-width="12" stroke-linejoin="round"/><path d="M244 43l20 7m-20-7 5-19" stroke="#dce0ed" stroke-width="6" stroke-linecap="round"/><path d="M215 177l90-25" stroke="#a5b8ff" stroke-width="3" stroke-linecap="round"/></svg></div><details><summary>Compact view</summary></details></section><div class="mission-tabs" id="mission-tabs"></div>
+    <div class="status-band">
+      <div><span class="label">NUC LINK</span><strong><span id="link-dot" class="signal-dot demo"></span><span id="link-val">Training</span></strong><small id="link-sub">Local simulation</small></div>
+      <div><span class="label">MISSION SERVICES</span><strong><span id="svc-count">09</span><span class="fraction" id="svc-total">/09</span></strong><small>Managed processes</small></div>
+      <div><span class="label">GPS FIX</span><strong id="gps-stat">3D fix</strong><small id="gps-sub">/fix · fresh</small></div>
+      <div><span class="label">NUC LOAD</span><strong id="cpu-stat">19%</strong><span class="micro-track"><i id="cpu-bar"></i></span></div>
+      <div><span class="label">MOTION AUTHORITY</span><strong class="amber" id="motion-stat">Locked</strong><small id="motion-sub">No active controller</small></div>
+    </div>
+    <div class="main-grid">
+      <section class="panel tactical">
+        <div class="panel-header"><div><span class="panel-kicker">PERCEPTION / POSITION</span><h2>Spatial awareness</h2></div><div class="segmented"><button class="seg-active" data-map="lidar">LiDAR</button><button data-map="gps">GPS track</button><button data-map="camera">Camera</button></div></div>
+        <div class="map-wrap"><canvas id="nav-canvas" width="960" height="650" aria-label="Sensor-frame circular LiDAR and GPS navigation visualization"></canvas><div id="radar-sweep" class="radar-sweep" aria-hidden="true" hidden><i></i></div><div id="ops-camera" class="ops-camera" hidden><span id="ops-camera-info">Choose a camera channel below.</span><div id="ops-camera-image"></div></div><div class="map-overlay"><span class="signal-dot" id="scan-dot"></span><span id="scan-status">Awaiting scan</span></div><div class="map-scale" id="map-scale">Sensor frame · metres</div><div class="map-actions"><button class="icon-btn" id="zoom-out" aria-label="Zoom out">−</button><button class="icon-btn" id="zoom-in" aria-label="Zoom in">+</button><button class="icon-btn" id="map-reset" aria-label="Reset zoom">↺</button></div></div>
+        <div class="telemetry-strip"><div><span class="label">NEAREST RETURN</span><strong id="nearest">—</strong></div><div><span class="label">HEADING</span><strong id="heading">—</strong></div><div><span class="label">LATITUDE</span><strong id="lat">—</strong></div><div><span class="label">LONGITUDE</span><strong id="lon">—</strong></div></div>
+      </section>
+      <section class="panel mission-control">
+        <div class="panel-header"><div><span class="panel-kicker">SELECTED MISSION</span><h2 id="mission-title">RADO RECON</h2></div><span class="status-chip" id="mission-state">READY</span></div>
+        <div class="mission-body"><p id="mission-description"></p><div class="progress-block"><div class="pair"><span>Infrastructure</span><strong id="progress-text">9 / 9</strong></div><div class="progress-track"><i id="mission-progress"></i></div></div>
+          <div class="checklist" id="checklist"></div>
+          <div id="live-guard" class="small-alert" hidden>Live controller starts require <code>--allow-motion</code> and a verified bench setup.</div>
+          <div class="mission-actions"><button class="btn primary" id="prepare-btn">Prepare mission stack <span>→</span></button><button class="btn" id="planner-btn" data-view="mission">Open mission planner</button></div>
+        </div><div class="panel-foot"><span>Physical emergency stop required</span><span class="amber">◆</span></div>
+      </section>
+    </div>
+    <div class="live-insights" aria-label="Live link statistics">
+      <article class="insight-card"><div><span class="label">SSH ROUND TRIP</span><strong id="rtt-value">—</strong><small>Gateway heartbeat</small></div><canvas id="rtt-history" width="150" height="58" aria-label="Recent SSH round-trip history"></canvas></article>
+      <article class="insight-card"><div><span class="label">UPDATE RATE</span><strong id="feed-rate">—</strong><small id="feed-mode">Waiting for data</small></div><div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="insight-card"><div><span class="label">STATE AGE @ BASE</span><strong id="snapshot-age">—</strong><small id="graph-summary">ROS graph unavailable</small></div><canvas id="cpu-history" width="150" height="58" aria-label="Recent NUC CPU history"></canvas></article>
+    </div>
+    <div class="bottom-grid">
+      <section class="panel camera-overview">
+        <div class="panel-header"><div><span class="panel-kicker">OPTICS</span><h2>Camera channels</h2></div><button class="link-btn" data-view="vision">Open vision ↗</button></div>
+        <div id="camera-summary" class="camera-summary"></div>
+      </section>
+      <section class="panel activity"><div class="panel-header"><div><span class="panel-kicker">EVENT STREAM</span><h2>Activity</h2></div><button class="link-btn" data-view="console">Console ↗</button></div><div class="event-list" id="events"></div></section>
+    </div>
+  </section>
+  <section id="mission" class="view">
+    <div class="page-heading"><div><div class="eyebrow">FLIGHT PLAN / MISSION SETUP</div><h1>Mission planner</h1></div><button class="btn danger-outline" id="stop-stack-btn">Stop managed stack</button></div>
+    <div class="mission-tabs" id="planner-tabs"></div>
+    <div class="planner-grid"><div>
+      <section class="panel"><div class="panel-header"><div><span class="panel-kicker">01 / INFRASTRUCTURE</span><h2 id="plan-title">Prepare RADO RECON</h2></div><span class="status-chip" id="plan-ready">—</span></div><div class="panel-body"><p class="hint" id="plan-description"></p><div id="plan-services"></div><div id="mission-report" class="operation-report" hidden></div><button class="btn primary stretch" id="plan-prepare">Prepare mission stack</button></div></section>
+      <section class="panel gap-top"><div class="panel-header"><div><span class="panel-kicker">02 / SIGNAL CHECK</span><h2>ROS readiness</h2></div></div><div id="plan-signals" class="panel-body"></div></section>
+    </div><div>
+      <section class="panel"><div class="panel-header"><div><span class="panel-kicker">03 / CONTROL AUTHORITY</span><h2 id="controller-title">Manual drive + arm</h2></div><span class="status-chip" id="controller-state">LOCKED</span></div><div class="panel-body">
+        <div class="callout" id="controller-hint">Manual controller receives two separate PS4 topics. Keep all actuators isolated before testing.</div>
+        <div id="goal-form" hidden>
+          <label>Target cone class<select id="cone-select"><option value="">Select cone class</option></select></label>
+          <div class="form-row"><label>Goal latitude<input id="goal-lat" type="number" step="any" min="-80" max="84" placeholder="21.146700"></label><label>Goal longitude<input id="goal-lon" type="number" step="any" min="-180" max="180" placeholder="79.088400"></label></div>
+          <p class="hint">These inputs are passed in the exact order expected by <code>rado_final</code>. No goal is sent until you start the controller.</p>
+          <button id="preview-goal" class="btn stretch">Preview on GPS plot</button>
+        </div>
+        <div class="controller-state"><span id="controller-status-text">Motion locked</span><span id="controller-status-detail">Explicit confirmation required</span></div>
+        <button id="unlock-btn" class="btn stretch">Unlock motion</button>
+        <button id="start-controller" class="btn primary stretch" disabled>Start controller</button><button id="stop-controller" class="btn danger-outline stretch">Stop controllers & lock</button>
+        <p class="hint">Software stop and input watchdog are best effort. No firmware stop or zero-command behavior is verified.</p>
+      </div></section>
+      <section class="panel gap-top"><div class="panel-header"><div><span class="panel-kicker">OPERATOR INPUT</span><h2>Gamepad monitor</h2></div></div><div class="panel-body" id="joy-monitor"></div></section>
+    </div></div>
+  </section>
+  <section id="launches" class="view">
+    <div class="page-heading"><div><div class="eyebrow">WORKSPACE / ROS 2 LAUNCH</div><h1>Launch files</h1><p class="hint">Run the original VARUNA-27 launch files directly on your connected NUC.</p></div><button class="btn danger-outline" id="launch-stop-all">Stop managed stack</button></div>
+    <div class="launch-banner"><div><strong>Partial-hardware launch enabled</strong><p>Run the original ROS command even with missing peripherals. The launch file decides how each child behaves; check its log. Motion and board-reset safeguards remain active.</p></div><a class="btn topic-link" href="/topics" target="_blank" rel="noopener">Open live topic monitor ↗</a></div>
+    <div class="launch-toolbar"><input id="launch-search" type="search" placeholder="Search launch files" aria-label="Search launch files"><span class="hint" id="launch-count">—</span></div>
+    <div id="launch-report" class="operation-report" hidden></div>
+    <div class="launch-grid" id="launch-grid"></div>
+    <p class="hint gap-top">A running launch process is not proof its child nodes are healthy. Check its logs and the topic monitor. Launches marked board reset need an isolated rover.</p>
+  </section>
+  <section id="vision" class="view">
+    <div class="page-heading"><div><div class="eyebrow">CAMERA SYSTEM / PERCEPTION</div><h1>Vision station</h1></div><div class="heading-side"><span class="label">NUC CAMERA PORT</span><strong class="mono">5000 / SSH</strong></div></div>
+    <div class="panel vision-controls"><div><strong id="vision-profile">RADO RECON camera server</strong><p class="hint" id="vision-hint">Use the mission stack or start the camera server independently.</p></div><button class="btn" id="vision-start">Start camera service</button><button class="btn primary" id="vision-load">Load live streams</button></div>
+    <div class="vision-grid" id="vision-grid"></div>
+    <section class="panel gap-top"><div class="panel-header"><div><span class="panel-kicker">OPENVINO / CONE RECOGNITION</span><h2>Detection stream</h2></div><span class="status-chip" id="cone-state">NO SAMPLE</span></div><div class="panel-body"><p class="hint">Actual detection arrays from <code>/cone_coordinates</code>; USB port 3 is reserved for the detector in RADO Auto.</p><div id="detections"></div></div></section>
+  </section>
+  <section id="science" class="view">
+    <div class="page-heading"><div><div class="eyebrow">ABEX / SAMPLE ANALYSIS</div><h1>Science telemetry</h1><p class="hint">Direct, read-only values from <code>/sensor_data_live</code>. Calibration and firmware units remain unverified.</p></div><span class="status-chip" id="science-health">NO SAMPLE</span></div>
+    <div id="science-cards" class="science-grid"></div>
+    <div class="planner-grid gap-top"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">SOIL SAMPLE</span><h2>Nutrient readings</h2></div></div><div class="panel-body nutrients" id="nutrients"></div></section><section class="panel"><div class="panel-header"><div><span class="panel-kicker">SOURCE</span><h2>Raw array</h2></div></div><div class="panel-body"><pre class="console" id="raw-science">Waiting for /sensor_data_live</pre><p class="hint">A short, non-finite or stale message is not treated as valid. Uncalibrated derived gas estimates are omitted.</p></div></section></div>
+  </section>
+  <section id="hardware" class="view">
+    <div class="page-heading"><div><div class="eyebrow">NUC / HARDWARE CONTROL</div><h1>Subsystems</h1></div><button class="btn danger-outline" id="hardware-stop">Stop all managed jobs</button></div>
+    <div class="health-grid" id="health-grid"></div>
+    <section class="panel gap-top"><div class="panel-header"><div><span class="panel-kicker">MICRO-ROS / USB SERIAL</span><h2>ESP32 bridges</h2></div><span class="status-chip" id="boards-status">—</span></div><div class="board-grid" id="board-grid"></div><div class="panel-foot">Board-to-mechanism assignment is unverified in the repository. Device presence is not firmware health.</div></section>
+    <div class="planner-grid gap-top"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">USB / ROS DRIVERS</span><h2>Sensors and inputs</h2></div></div><div id="hardware-sensors"></div></section><section class="panel"><div class="panel-header"><div><span class="panel-kicker">CAMERA / INFERENCE</span><h2>Vision processes</h2></div></div><div id="hardware-vision"></div></section></div>
+  </section>
+  <section id="graph" class="view">
+    <div class="page-heading"><div><div class="eyebrow">ROS 2 / DISCOVERY</div><h1>ROS graph</h1><p class="hint">Live node and endpoint discovery from the NUC's read-only ROS sampler.</p></div><div class="page-actions"><span id="graph-count" class="status-chip">—</span><a class="btn primary topic-link" href="/topics" target="_blank" rel="noopener">Open topic monitor ↗</a></div></div>
+    <div class="graph-layout"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">TOPICS</span><h2>Topic registry</h2></div><input type="search" id="topic-search" placeholder="Filter topics" aria-label="Filter topics"></div><div class="topic-table" id="topic-table"></div></section><div><section class="panel"><div class="panel-header"><div><span class="panel-kicker">LATEST SAMPLE</span><h2 id="topic-title">Inspect a topic</h2></div></div><div class="panel-body"><pre class="console" id="topic-data">Select a topic.</pre></div></section><section class="panel gap-top"><div class="panel-header"><div><span class="panel-kicker">NODES</span><h2>Discovered nodes</h2></div></div><div class="node-list" id="node-list"></div></section></div></div>
+  </section>
+  <section id="connection" class="view">
+    <div class="page-heading"><div><div class="eyebrow">ROVER / BASE STATION</div><h1>Connect your rover</h1><p class="hint">Choose your NUC and connect using a password or your existing SSH key.</p></div></div>
+    <div class="connection-layout">
+      <section class="panel connection-card">
+        <div class="connection-illustration"><div class="connection-orb"><span>V27</span><small>BASE STATION</small></div><div class="connection-wire"><i></i><i></i><i></i></div><div class="connection-orb nuc-orb"><span>NUC</span><small>ROVER</small></div></div>
+        <div class="connection-summary"><div><span class="label">CURRENT SESSION</span><h2 id="connection-state">Training mode</h2></div><span class="status-chip" id="connection-pill">SIMULATION</span></div>
+        <form id="connection-form" method="post" action="/api/connect" autocomplete="off">
+          <label>Rover address<input name="target" required placeholder="rover@192.168.1.25"><small class="hint">Username@IP address or hostname</small></label>
+          <label>SSH password <span class="muted">optional</span><input name="password" type="password" autocomplete="off" maxlength="1024" placeholder="Enter your NUC password"><small class="hint">Leave blank to use an SSH key. The server does not save the password.</small><small id="auth-backend" class="hint" aria-live="polite">Checking password-authentication support…</small></label>
+          <label>ROS workspace<input name="workspace" required placeholder="~/Varuna-27"></label>
+          <details class="advanced"><summary>Advanced settings <span>ROS, domain, SSH port and overlays</span></summary><div class="form-row"><label>ROS distro<select name="ros"><option>jazzy</option><option>humble</option><option>kilted</option></select></label><label>Domain ID<input name="domain" type="number" min="0" max="232" required></label><label>Port<input name="port" type="number" min="1" max="65535" required></label></div><label>Extra driver overlays <small>(one setup.bash per line)</small><textarea name="overlays" rows="2" placeholder="~/ldlidar_ros2_ws/install/setup.bash"></textarea></label></details>
+          <p id="connect-error" class="error-text" hidden></p>
+          <button class="btn primary stretch connect-primary" type="submit" id="ssh-connect">Connect to rover →</button>
+          <button type="button" class="btn stretch" id="demo-btn">Use training mode</button>
+        </form>
+      </section>
+      <aside class="connection-side">
+        <section class="panel"><div class="panel-header"><div><span class="panel-kicker">SESSION CHECK</span><h2>Connection status</h2></div></div><div class="panel-body" id="connection-checks"></div></section>
+        <section class="panel gap-top"><div class="panel-header"><h2>First-time setup</h2></div><div class="panel-body"><p class="hint">Verify your rover host key in a terminal once. Enter your NUC password here for a password-based SSH session, or leave it blank to use your existing key.</p><div class="ssh-command"><pre id="ssh-preview">ssh rover@192.168.1.25</pre><button type="button" class="btn compact" id="copy-ssh">Copy</button></div><p class="hint">The password is used only for the current authentication attempt and is not saved. Never disable host-key checks.</p></div></section>
+      </aside>
+    </div>
+  </section>
+  <section id="console" class="view">
+    <div class="page-heading"><div><div class="eyebrow">REMOTE ADMINISTRATION</div><h1>Diagnostics & logs</h1><p class="hint">Execute bounded commands on the NUC. No interactive PTY or password entry.</p></div><span class="status-chip" id="shell-mode">SIMULATION</span></div>
+    <div class="planner-grid"><section class="panel"><div class="panel-header"><div><span class="panel-kicker">DIAGNOSTICS</span><h2>Command runner</h2></div></div><div class="panel-body"><div class="diagnostic-buttons" id="diagnostics"></div><pre class="console tall" id="shell-output">VARUNA-27 Ground Control
+Select a diagnostic to inspect the NUC.</pre><div class="command-line"><span>›</span><input id="shell-command" autocomplete="off" spellcheck="false" placeholder="ros2 topic list" aria-label="NUC shell command"><button id="shell-run" class="btn">Run</button></div><p class="hint" id="shell-note">Unrestricted commands require <code>--allow-shell</code> and explicit confirmation.</p></div></section><section class="panel"><div class="panel-header"><div><span class="panel-kicker">MANAGED JOBS</span><h2>Process logs</h2></div></div><div class="panel-body"><div class="form-row"><select id="log-select" aria-label="Log process"></select><button class="btn" id="log-refresh">Refresh</button></div><pre class="console tall" id="log-output">Select a process.</pre><label class="checkbox-line"><input id="log-follow" type="checkbox"> Auto refresh log</label></div></section></div>
+  </section>
+</div>
+<footer class="workspace-footer"><span>VARUNA-27 GCS</span><span id="footer-state">Training session · no rover connection</span><span>ROS 2 / SSH</span></footer>
+</div></div>
+<dialog id="confirm-dialog"><div class="dialog-head"><div><div class="eyebrow">OPERATOR CONFIRMATION</div><h2 id="confirm-title">Confirm</h2></div><button class="icon-btn" id="confirm-x" aria-label="Close">×</button></div><p id="confirm-text"></p><label class="checkbox-line confirm-check"><input id="confirm-check" type="checkbox"><span id="confirm-label">I confirm.</span></label><div class="dialog-actions"><button class="btn" id="confirm-no">Cancel</button><button class="btn primary" id="confirm-yes" disabled>Confirm</button></div></dialog>
+<dialog id="quick-dialog" class="quick-dialog">
+<div class="dialog-head"><div><h2>Go to a panel</h2><p class="hint">Search navigation by name.</p></div><button class="icon-btn" id="quick-close" aria-label="Close quick navigation">×</button></div>
+<input type="search" id="quick-search" placeholder="Search panels…" aria-label="Search panels" autocomplete="off">
+<div id="quick-results" class="quick-results"></div>
+</dialog>
+</body></html>
